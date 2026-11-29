@@ -6,6 +6,7 @@
   <title>Ahmed Actros | أحمد أكتروس — Owner Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
   <script>
@@ -1342,6 +1343,51 @@
       if (customerId) openCustomerProfile(customerId);
     }
 
+    async function renderHtmlToPdfBlob(innerHtml) {
+      const JsPDF = window.jspdf?.jsPDF || window.jsPDF;
+      if (!JsPDF) return null;
+
+      const host = document.createElement("div");
+      host.style.position = "fixed";
+      host.style.left = "-9999px";
+      host.style.top = "0";
+      host.style.width = "794px";
+      host.style.background = "#ffffff";
+      host.style.padding = "12px";
+      host.style.boxSizing = "border-box";
+      host.setAttribute("dir", "rtl");
+      host.setAttribute("lang", "ku");
+      host.innerHTML = innerHtml;
+      document.body.appendChild(host);
+
+      try {
+        if (typeof window.html2canvas === "function") {
+          const canvas = await window.html2canvas(host, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff"
+          });
+          const imgData = canvas.toDataURL("image/jpeg", 0.92);
+          const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+          const pageW = doc.internal.pageSize.getWidth();
+          const pageH = doc.internal.pageSize.getHeight();
+          const margin = 8;
+          const usableW = pageW - margin * 2;
+          const imgH = (canvas.height * usableW) / canvas.width;
+          doc.addImage(imgData, "JPEG", margin, margin, usableW, Math.min(imgH, pageH - margin * 2));
+          return doc.output("blob");
+        }
+
+        const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+        doc.setFontSize(12);
+        const lines = doc.splitTextToSize((host.innerText || "Ahmed Actros").trim(), 180);
+        doc.text(lines, 14, 16);
+        return doc.output("blob");
+      } finally {
+        host.remove();
+      }
+    }
+
     function buildStandaloneKurdishHtml(innerHtml, docTitle = "Ahmed Actros", fileBaseName = "Ahmed_Actros") {
       const originHref = window.location.href.replace(/[^/]*$/, "");
       const safeFileBase = sanitizeFileNamePart(fileBaseName, "Ahmed_Actros");
@@ -1352,6 +1398,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <base href="${escapeHtml(originHref)}" />
   <title>${escapeHtml(docTitle)}</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
   <style>
     @page {
       size: A4 portrait;
@@ -1408,10 +1456,6 @@
       font-size: 12px;
       cursor: pointer;
     }
-    .btn-copy {
-      background: #334155;
-      color: #f8fafc;
-    }
     .btn-share {
       background: #10b981;
       color: #0f172a;
@@ -1448,10 +1492,9 @@
   <div class="toolbar">
     <div class="toolbar-meta">
       <span class="toolbar-title">${escapeHtml(docTitle)}</span>
-      <span id="sheetFileNameBadge" class="toolbar-filename">${escapeHtml(safeFileBase)}</span>
+      <span id="sheetFileNameBadge" class="toolbar-filename">${escapeHtml(safeFileBase)}.pdf</span>
     </div>
     <div class="toolbar-actions">
-      <button type="button" class="btn-copy" onclick="copySuggestedFileName()">کۆپیکردنی ناو</button>
       <button type="button" class="btn-share" onclick="shareNamedSheet()">هاوبەشیکردن</button>
       <button type="button" class="btn-print" onclick="window.print()">چاپ / PDF</button>
     </div>
@@ -1459,38 +1502,57 @@
   <div id="sheetContent" class="sheet-wrap">${innerHtml}</div>
   <script>
     const FILE_BASE_NAME = ${JSON.stringify(safeFileBase)};
-    function copySuggestedFileName() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(FILE_BASE_NAME).catch(() => {});
-      }
-      const badge = document.getElementById("sheetFileNameBadge");
-      if (badge) {
-        const orig = badge.textContent;
-        badge.textContent = "کۆپی کرا: " + FILE_BASE_NAME;
-        setTimeout(() => { badge.textContent = orig; }, 2000);
-      }
-    }
-    async function shareNamedSheet() {
+    async function renderSheetToPdfBlob() {
+      const JsPDF = window.jspdf?.jsPDF || window.jsPDF;
       const sheetEl = document.getElementById("sheetContent");
-      const htmlString = "<!DOCTYPE html>\\n" + document.documentElement.outerHTML;
-      const htmlFile = new File([htmlString], FILE_BASE_NAME + ".html", { type: "text/html;charset=utf-8" });
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [htmlFile] })) {
+      if (!JsPDF || !sheetEl) return null;
+
+      if (typeof window.html2canvas === "function") {
+        const canvas = await window.html2canvas(sheetEl, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff"
+        });
+        const imgData = canvas.toDataURL("image/jpeg", 0.92);
+        const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 8;
+        const usableW = pageW - margin * 2;
+        const imgH = (canvas.height * usableW) / canvas.width;
+        doc.addImage(imgData, "JPEG", margin, margin, usableW, Math.min(imgH, pageH - margin * 2));
+        return doc.output("blob");
+      }
+
+      const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      doc.setFontSize(12);
+      const lines = doc.splitTextToSize((sheetEl.innerText || FILE_BASE_NAME).trim(), 180);
+      doc.text(lines, 14, 16);
+      return doc.output("blob");
+    }
+
+    async function shareNamedSheet() {
+      const pdfBlob = await renderSheetToPdfBlob();
+      if (!pdfBlob) {
+        window.print();
+        return;
+      }
+      const pdfFile = new File([pdfBlob], FILE_BASE_NAME + ".pdf", { type: "application/pdf" });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
         try {
           await navigator.share({
             title: FILE_BASE_NAME,
-            text: (sheetEl ? sheetEl.innerText.trim().slice(0, 200) : FILE_BASE_NAME),
-            files: [htmlFile]
+            files: [pdfFile]
           });
           return;
         } catch (err) {
           if (err && err.name === "AbortError") return;
         }
       }
-      const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
+      const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = FILE_BASE_NAME + ".html";
+      a.download = FILE_BASE_NAME + ".pdf";
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1525,20 +1587,29 @@
 
     async function shareKurdishHtmlFile(innerHtml, docTitle, fileBaseName) {
       const safeFileBase = sanitizeFileNamePart(fileBaseName, "Ahmed_Actros");
-      const fullDoc = buildStandaloneKurdishHtml(innerHtml, docTitle, safeFileBase);
-      const file = new File([fullDoc], `${safeFileBase}.html`, { type: "text/html;charset=utf-8" });
-
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            title: safeFileBase,
-            text: docTitle,
-            files: [file]
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
+      const pdfBlob = await renderHtmlToPdfBlob(innerHtml);
+      if (pdfBlob) {
+        const pdfFile = new File([pdfBlob], `${safeFileBase}.pdf`, { type: "application/pdf" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({
+              title: safeFileBase,
+              files: [pdfFile]
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
         }
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${safeFileBase}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+        return;
       }
 
       openStandaloneKurdishSheet(innerHtml, docTitle, safeFileBase);
