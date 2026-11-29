@@ -1306,16 +1306,98 @@
       if (customerId) openCustomerProfile(customerId);
     }
 
-    function printKurdishHtml(innerHtml) {
-      const container = document.getElementById("printSheetContainer");
-      if (!container) {
-        window.print();
-        return;
+    function openStandaloneKurdishSheet(innerHtml, docTitle = "Ahmed Actros") {
+      const originHref = window.location.href.replace(/[^/]*$/, "");
+      const fullDoc = `<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="${escapeHtml(originHref)}" />
+  <title>${escapeHtml(docTitle)}</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 10;
+    }
+    .toolbar button {
+      background: #f59e0b;
+      color: #0f172a;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .sheet-wrap {
+      width: 100%;
+      padding: 8mm;
+      box-sizing: border-box;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
       }
-      container.innerHTML = innerHtml;
-      setTimeout(() => {
-        window.print();
-      }, 120);
+      .toolbar {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .sheet-wrap {
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span style="font-size:12px;font-weight:700;">${escapeHtml(docTitle)}</span>
+    <button type="button" onclick="window.print()">چاپ / PDF</button>
+  </div>
+  <div class="sheet-wrap">${innerHtml}</div>
+</body>
+</html>`;
+
+      const blob = new Blob([fullDoc], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, "_blank");
+      if (!win) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${docTitle.replace(/\s+/g, "_")}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
+    function printKurdishHtml(innerHtml) {
+      openStandaloneKurdishSheet(innerHtml, "Ahmed Actros — کۆنووسی هەژمار / پسوولە");
     }
 
     function buildInvoiceDesignHeaderKu(badgeText) {
