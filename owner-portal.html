@@ -426,29 +426,6 @@
   <!-- Dedicated Print / Kurdish PDF Container -->
   <div id="printSheetContainer" dir="rtl" lang="ku"></div>
 
-  <!-- Clean Preview Sheet Modal with Share & Print/PDF Buttons -->
-  <div id="docPreviewModal" class="no-print fixed inset-0 z-50 hidden flex-col bg-slate-950/95">
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900 px-4 py-3">
-      <div class="flex items-center gap-2">
-        <span id="docPreviewModalTitle" class="text-sm font-bold text-amber-400">پێشبینینی بەڵگەنامە</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="shareCurrentDocPreview()" class="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
-          هاوبەشکردن / Share
-        </button>
-        <button type="button" onclick="triggerPrintFromPreview()" class="rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">
-          پاشەکەوتکردن وەک PDF / چاپ
-        </button>
-        <button type="button" onclick="closeDocPreviewModal()" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">
-          داخستن ✕
-        </button>
-      </div>
-    </div>
-    <div class="flex-1 overflow-y-auto p-3 sm:p-6">
-      <div id="docPreviewModalBody" class="mx-auto max-w-3xl overflow-hidden rounded-xl bg-white text-slate-900 shadow-2xl"></div>
-    </div>
-  </div>
-
   <script>
     const SUPABASE_URL = "https://wwvjifvkgnodabeqrvne.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_d66C_44bTmIBcBkwePgJeQ_h4snLddW";
@@ -462,9 +439,7 @@
       customers: [],
       transactions: [],
       parts: [],
-      fxRate: Number(localStorage.getItem("actros_fx_iqd") || 1310),
-      lastDocTitle: "Ahmed Actros Document",
-      lastDocShareText: ""
+      fxRate: Number(localStorage.getItem("actros_fx_iqd") || 1310)
     };
 
     const I18N = {
@@ -1310,57 +1285,16 @@
       if (customerId) openCustomerProfile(customerId);
     }
 
-    function openDocPreviewModal(innerHtml, titleText, shareSummaryText) {
-      const printContainer = document.getElementById("printSheetContainer");
-      const previewModal = document.getElementById("docPreviewModal");
-      const previewBody = document.getElementById("docPreviewModalBody");
-      const previewTitle = document.getElementById("docPreviewModalTitle");
-
-      state.lastDocTitle = titleText || "Ahmed Actros Document";
-      state.lastDocShareText = shareSummaryText || titleText || "Ahmed Actros | أحمد أكتروس";
-
-      if (printContainer) {
-        printContainer.innerHTML = innerHtml;
+    function printKurdishHtml(innerHtml) {
+      const container = document.getElementById("printSheetContainer");
+      if (!container) {
+        window.print();
+        return;
       }
-
-      if (previewModal && previewBody) {
-        if (previewTitle) previewTitle.textContent = state.lastDocTitle;
-        previewBody.innerHTML = innerHtml;
-        previewModal.classList.remove("hidden");
-        previewModal.classList.add("flex");
-      } else {
-        setTimeout(() => window.print(), 120);
-      }
-    }
-
-    function closeDocPreviewModal() {
-      const previewModal = document.getElementById("docPreviewModal");
-      if (!previewModal) return;
-      previewModal.classList.add("hidden");
-      previewModal.classList.remove("flex");
-    }
-
-    function triggerPrintFromPreview() {
+      container.innerHTML = innerHtml;
       setTimeout(() => {
         window.print();
-      }, 100);
-    }
-
-    async function shareCurrentDocPreview() {
-      const title = state.lastDocTitle || "Ahmed Actros | أحمد أكتروس";
-      const text = state.lastDocShareText || title;
-
-      if (navigator.share) {
-        try {
-          await navigator.share({ title, text });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-
-      alert("بۆ ناردن وەک فایل (PDF) لە وەتسئەپ، دوگمەی «پاشەکەوتکردن وەک PDF / چاپ» دابگرە و دواتر Share هەڵبژێرە.");
-      triggerPrintFromPreview();
+      }, 120);
     }
 
     function buildInvoiceDesignHeaderKu(badgeText) {
@@ -1491,15 +1425,7 @@
         </div>
       `;
 
-      const summaryText =
-        `AHMED ACTROS | أحمد أكتروس\n` +
-        `کۆنووسی هەژمار: ${cust.full_name}\n` +
-        `بەروار: ${todayStr}\n` +
-        `کۆی گشتی (بڕ): ${formatIqd(totalBilledIqd)} (${formatUsd(totalBilledUsd)})\n` +
-        `بڕی دراو: ${formatIqd(totalPaidIqd)} (${formatUsd(totalPaidUsd)})\n` +
-        `بڕی ماوە: ${formatIqd(totalRemainingIqd)} (${formatUsd(totalRemainingUsd)})`;
-
-      openDocPreviewModal(statementHtml, `کۆنووسی هەژمار — ${cust.full_name}`, summaryText);
+      printKurdishHtml(statementHtml);
     }
 
     function downloadInvoicePdf() {
@@ -1557,14 +1483,7 @@
         </div>
       `;
 
-      const summaryText =
-        `AHMED ACTROS | أحمد أكتروس\n` +
-        `${invNo} — ${custName}\n` +
-        `بەروار: ${invDate}\n` +
-        `کۆی گشتی: ${usdTotal} / ${iqdTotal}\n` +
-        `دۆخ: ${invStatus}`;
-
-      openDocPreviewModal(invoicePrintHtml, `پسوولەی فەرمی — ${invNo}`, summaryText);
+      printKurdishHtml(invoicePrintHtml);
     }
 
     async function addPart(e) {
