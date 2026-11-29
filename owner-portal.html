@@ -1299,7 +1299,7 @@
       return `
         <div style="background:#0f172a;color:#f8fafc;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div style="display:flex;align-items:center;gap:12px;">
-            <img src="IMG_9568.jpeg" alt="Ahmed Actros Logo" style="width:52px;height:52px;border-radius:8px;border:1px solid #f59e0b;object-fit:cover;background:#020617;" />
+            <img src="IMG_9568.jpeg" alt="Ahmed Actros Logo" style="width:54px;height:54px;border-radius:8px;border:1px solid #f59e0b;object-fit:cover;background:#020617;flex-shrink:0;" />
             <div style="text-align:right;line-height:1.4;">
               <div style="font-size:15px;font-weight:800;color:#fbbf24;">AHMED ACTROS | أحمد أكتروس</div>
               <div style="font-size:11px;color:#e2e8f0;">North Industrial Area (In Safeen), Erbil 44001 IRQ</div>
@@ -1324,9 +1324,24 @@
         .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
 
       const todayStr = formatDateDMY(new Date());
-      const totalBilledIqd = entries
-        .filter(tx => tx.entry_type !== "payment")
-        .reduce((sum, tx) => sum + Number(tx.amount_iqd || 0), 0);
+
+      let totalBilledIqd = 0;
+      let totalPaidIqd = 0;
+      let totalBilledUsd = 0;
+      let totalPaidUsd = 0;
+
+      for (const tx of entries) {
+        if (tx.entry_type === "payment") {
+          totalPaidIqd += Number(tx.amount_iqd || 0);
+          totalPaidUsd += Number(tx.amount_usd || 0);
+        } else {
+          totalBilledIqd += Number(tx.amount_iqd || 0);
+          totalBilledUsd += Number(tx.amount_usd || 0);
+        }
+      }
+
+      const totalRemainingIqd = Math.max(0, totalBilledIqd - totalPaidIqd);
+      const totalRemainingUsd = Math.max(0, totalBilledUsd - totalPaidUsd);
 
       const rowsHtml = entries.map(tx => {
         const typeKu = translateTypeKu(tx.entry_type);
@@ -1378,11 +1393,31 @@
           </table>
 
           <div style="margin-top:12px;display:flex;justify-content:flex-start;">
-            <table style="border-collapse:collapse;font-size:13px;font-weight:800;color:#0f172a;">
-              <tr>
-                <td style="border:1px solid #94a3b8;background:#f8fafc;padding:8px 14px;text-align:right;">کۆی پسوولەکان:</td>
-                <td style="border:1px solid #94a3b8;background:#fef3c7;padding:8px 14px;text-align:left;min-width:130px;">${escapeHtml(formatIqd(totalBilledIqd))}</td>
-              </tr>
+            <table style="border-collapse:collapse;font-size:12px;font-weight:800;color:#0f172a;">
+              <thead>
+                <tr style="background:#e2e8f0;">
+                  <th style="border:1px solid #94a3b8;padding:6px 12px;text-align:right;">پوختە</th>
+                  <th style="border:1px solid #94a3b8;padding:6px 12px;text-align:left;">IQD</th>
+                  <th style="border:1px solid #94a3b8;padding:6px 12px;text-align:left;">USD</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:7px 12px;text-align:right;">کۆی گشتی (بڕ):</td>
+                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalBilledIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalBilledUsd))}</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:7px 12px;text-align:right;">بڕی دراو:</td>
+                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalPaidIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalPaidUsd))}</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:7px 12px;text-align:right;">بڕی ماوە:</td>
+                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalRemainingIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalRemainingUsd))}</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </div>
