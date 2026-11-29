@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ku" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,6 +27,11 @@
       color: #f8fafc;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
+    #printSheetContainer {
+      display: none;
+    }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -35,22 +40,17 @@
       html, body {
         background: #ffffff !important;
         color: #0f172a !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
-      body * {
-        visibility: hidden;
+      body > *:not(#printSheetContainer) {
+        display: none !important;
       }
-      #invoiceSheet, #invoiceSheet * {
-        visibility: visible;
-      }
-      #invoiceSheet {
-        position: static !important;
-        margin: 0 auto !important;
+      #printSheetContainer {
+        display: block !important;
         width: 100% !important;
-        max-width: 185mm !important;
-        padding: 8mm !important;
         background: #ffffff !important;
         color: #0f172a !important;
-        box-shadow: none !important;
       }
       .no-print {
         display: none !important;
@@ -72,9 +72,9 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <select id="langSelect" onchange="setLanguage(this.value)" class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100 focus:border-amber-500 focus:outline-none">
+          <option value="ku">کوردی</option>
           <option value="en">English</option>
           <option value="ar">العربية</option>
-          <option value="ku">کوردی</option>
           <option value="tr">Türkçe</option>
           <option value="de">Deutsch</option>
         </select>
@@ -200,10 +200,10 @@
           </div>
           <div class="flex items-center gap-2">
             <button id="downloadStatementBtn" type="button" class="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">
-              Download Statement PDF
+              هەناردنی کۆنووسی هەژمار (PDF)
             </button>
             <button type="button" onclick="document.getElementById('customerProfilePanel').classList.add('hidden')" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300">
-              Close
+              داخستن
             </button>
           </div>
         </div>
@@ -213,12 +213,12 @@
             <table class="w-full text-left text-xs">
               <thead class="border-b border-slate-300 text-slate-600">
                 <tr>
-                  <th class="py-2 pr-2">Ref / No.</th>
-                  <th class="py-2 pr-2">Date</th>
-                  <th class="py-2 pr-2">Type</th>
-                  <th class="py-2 pr-2">Amount</th>
-                  <th class="py-2 pr-2">Status</th>
-                  <th class="py-2 text-right">Payment Delete</th>
+                  <th class="py-2 pr-2">ژمارە / پسوولە</th>
+                  <th class="py-2 pr-2">بەروار</th>
+                  <th class="py-2 pr-2">جۆر</th>
+                  <th class="py-2 pr-2">بڕ</th>
+                  <th class="py-2 pr-2">دۆخ</th>
+                  <th class="py-2 text-right">سڕینەوە</th>
                 </tr>
               </thead>
               <tbody id="profTxBody" class="divide-y divide-slate-200"></tbody>
@@ -299,7 +299,7 @@
             </div>
           </div>
 
-          <!-- Printable / PDF Invoice Preview with IMG_9568.jpeg at top -->
+          <!-- Printable / PDF Invoice Preview -->
           <div class="rounded-xl border border-slate-800 bg-slatecard p-5">
             <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 id="t_pdfPreviewTitle" class="text-sm font-bold text-amber-400">PDF Invoice Preview</h3>
@@ -308,38 +308,48 @@
               </button>
             </div>
             <div id="invoiceSheet" class="rounded-xl bg-white p-6 text-slate-900 shadow">
-              <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-                <div class="flex items-center gap-3">
-                  <img src="IMG_9568.jpeg" alt="Ahmed Actros Header Logo" class="h-16 w-16 rounded-lg border border-slate-300 object-cover" />
-                  <div>
-                    <h4 class="text-lg font-extrabold text-slate-900">Ahmed Actros | أحمد أكتروس</h4>
-                    <p class="text-xs text-slate-600">North Industrial Area (In Safeen), Erbil, Iraq (44001)</p>
-                    <p class="text-xs text-slate-600">Phone / WhatsApp: +964 750 461 8256 • TikTok: @actros.erbil</p>
-                    <p class="text-xs text-slate-500">Hours: Sat–Thu 07:00–19:00</p>
+              <div class="rounded-lg bg-slate-900 p-4 text-white">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <img src="IMG_9568.jpeg" alt="Ahmed Actros Header Logo" class="h-14 w-14 rounded-lg border border-amber-400/60 object-cover bg-slate-950" />
+                    <div>
+                      <h4 class="text-base font-extrabold text-amber-400">AHMED ACTROS | أحمد أكتروس</h4>
+                      <p class="text-xs text-slate-200">North Industrial Area (In Safeen), Erbil 44001 IRQ</p>
+                      <p class="text-xs text-slate-300">Phone / WhatsApp: +964 750 461 8256 • TikTok: @actros.erbil</p>
+                      <p class="text-[11px] text-slate-400">Hours: Sat–Thu 07:00–19:00</p>
+                    </div>
+                  </div>
+                  <div class="text-left sm:text-right">
+                    <span class="inline-block rounded bg-amber-400 px-2.5 py-1 text-xs font-extrabold text-slate-950">پسوولە / INVOICE</span>
                   </div>
                 </div>
-                <div class="text-right">
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-3">
+                <div>
                   <p id="invPreviewNo" class="font-mono text-sm font-bold text-slate-900">INV-2026-0001</p>
                   <p id="invPreviewDate" class="text-xs text-slate-600">2026-11-23</p>
-                  <p id="invPreviewStatus" class="mt-1 inline-block rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Due</p>
+                </div>
+                <div class="text-right">
+                  <p id="invPreviewStatus" class="inline-block rounded bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900">پسوولە • قەرز / ماوە</p>
                 </div>
               </div>
 
               <div class="mt-4 grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
-                <div>
-                  <p id="t_billedTo" class="font-bold uppercase text-slate-500">Billed To</p>
-                  <p id="invPreviewCustomer" class="mt-1 text-sm font-bold text-slate-900">Select an entry</p>
+                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                  <p id="t_billedTo" class="font-bold text-slate-500">بۆ کڕیار / BILLED TO</p>
+                  <p id="invPreviewCustomer" class="mt-1 text-sm font-bold text-slate-900">کڕیاری سەردانیکەر</p>
                   <p id="invPreviewPhone" class="text-slate-600"></p>
                 </div>
-                <div class="sm:text-right">
-                  <p id="t_invTotals" class="font-bold uppercase text-slate-500">Totals</p>
+                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 sm:text-right">
+                  <p id="t_invTotals" class="font-bold text-slate-500">کۆی گشتی / TOTALS</p>
                   <p id="invPreviewUsd" class="mt-1 text-base font-extrabold text-slate-900">$0.00</p>
                   <p id="invPreviewIqd" class="text-xs font-semibold text-slate-700">0 IQD</p>
                 </div>
               </div>
 
               <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-                <p id="t_invNotesLabel" class="font-bold text-slate-700">Details / Notes</p>
+                <p id="t_invNotesLabel" class="font-bold text-slate-700">وردەکاری / تێبینی</p>
                 <p id="invPreviewNotes" class="mt-1 whitespace-pre-line text-slate-600">—</p>
               </div>
             </div>
@@ -411,6 +421,9 @@
     </section>
   </main>
 
+  <!-- Dedicated Print / Kurdish PDF Container -->
+  <div id="printSheetContainer" dir="rtl" lang="ku"></div>
+
   <script>
     const SUPABASE_URL = "https://wwvjifvkgnodabeqrvne.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_d66C_44bTmIBcBkwePgJeQ_h4snLddW";
@@ -428,6 +441,85 @@
     };
 
     const I18N = {
+      ku: {
+        dir: "rtl",
+        signOut: "چوونەدەرەوە",
+        loginTitle: "چوونەژوورەوەی خاوەن کار",
+        loginSub: "پۆرتاڵی تایبەت بۆ ئەحمەد ئەکتۆرس | Ahmed Actros",
+        emailLabel: "ئیمەیڵی خاوەن کار",
+        passwordLabel: "وشەی نهێنی",
+        loginBtn: "چوونەژوورەوە",
+        kpiCustomers: "کڕیارەکان",
+        kpiInvoices: "کۆی پسوولەکان (دۆلار / دینار)",
+        kpiBalance: "باڵانسی ماوە (دۆلار / دینار)",
+        kpiParts: "دانەی پارچەکانی گەراج",
+        tabCustomers: "کڕیارەکان",
+        tabLedger: "تۆماری دارایی و پسوولە",
+        tabInventory: "کۆگای گەراج و بارە هاتووەکان",
+        addCustomer: "زیادکردنی کڕیار",
+        custNamePh: "ناوی کڕیار یان کۆمپانیا",
+        custPhonePh: "تەلەفۆن (+964...)",
+        custRegionPh: "شار / ناوچە (هەولێر، دهۆک...)",
+        custNotesPh: "مۆدێلی ئەکتۆرس / ژمارەی شاسی / تێبینی",
+        saveCustomerBtn: "پاشەکەوتکردنی کڕیار",
+        customerList: "لیستی کڕیارەکان",
+        custSearchPh: "گەڕان بۆ کڕیار...",
+        thCustName: "ناو",
+        thCustPhone: "تەلەفۆن",
+        thCustRegion: "ناوچە",
+        thCustNotes: "تێبینی بارهەڵگر",
+        thCustAction: "کردار",
+        newTx: "پسوولە یان پارەدانی نوێ",
+        invNoLabel: "ژمارەی پسوولە / سەرچاوە",
+        txCustLabel: "کڕیار",
+        txTypeLabel: "جۆر",
+        optInvoice: "پسوولە",
+        optPayment: "پارەدان",
+        txStatusLabel: "دۆخ",
+        optDue: "قەرز / ماوە",
+        optPartial: "بەشێک دراوە",
+        optPaid: "دراوە",
+        txUsdLabel: "بڕ (USD)",
+        txIqdLabel: "بڕ (IQD)",
+        optCashUsd: "کاش (دۆلار)",
+        optCashIqd: "کاش (دینار)",
+        optTransfer: "حەواڵە (FIB / FastPay)",
+        optCredit: "قەرز / ماوە",
+        txNotesPh: "پارچەکان / وردەکاری / تێبینی",
+        saveTxBtn: "پاشەکەوتکردنی تۆمار",
+        ledgerEntries: "تۆماری دارایی",
+        thInv: "پسوولە",
+        thTxCust: "کڕیار",
+        thTxType: "جۆر",
+        thTxAmt: "USD / IQD",
+        thTxStatus: "دۆخ",
+        thTxActions: "کردارەکان",
+        pdfPreviewTitle: "پێشبینینی پسوولەی PDF",
+        exportPdfBtn: "هەناردنی پسوولەی PDF",
+        billedTo: "بۆ کڕیار / BILLED TO",
+        invTotals: "کۆی گشتی / TOTALS",
+        invNotesLabel: "وردەکاری / تێبینی",
+        addPart: "زیادکردنی پارچەی گەراج / بار",
+        partNamePh: "ناوی پارچە (نموونە: برێک پادی ئەکتۆرس MP4)",
+        partOemPh: "ژمارەی پارچە / OEM",
+        partCategoryPh: "پۆل (مەکینە، هەوا، برێک...)",
+        condNew: "نوێ",
+        condShipment: "باری هاتوو لە ڕێگا",
+        condUsed: "بەکارهاتوو / ئەسڵی",
+        partQtyLabel: "بڕ / ژمارە",
+        partMinLabel: "ئاگادارکردنەوەی کەمی کۆگا",
+        partLocationPh: "ڕەفە / بەش / کاتی گەیشتنی بار",
+        partCostLabel: "تێچوو (USD)",
+        partPriceLabel: "نرخی فرۆشتن (USD)",
+        savePartBtn: "پاشەکەوتکردنی پارچە",
+        inventoryList: "پارچە ماوەکانی گەراج و بارە هاتووەکان",
+        partSearchPh: "گەڕان بۆ پارچە یان OEM...",
+        thPart: "پارچە",
+        thPartLoc: "دۆخ / شوێن",
+        thPartQty: "ژمارە",
+        thPartPrice: "نرخ (USD)",
+        thPartAdj: "گۆڕین"
+      },
       en: {
         dir: "ltr",
         signOut: "Sign Out",
@@ -585,85 +677,6 @@
         thPartQty: "الكمية",
         thPartPrice: "السعر (USD)",
         thPartAdj: "تعديل"
-      },
-      ku: {
-        dir: "rtl",
-        signOut: "چوونەدەرەوە",
-        loginTitle: "چوونەژوورەوەی خاوەن کار",
-        loginSub: "پۆرتاڵی تایبەت بۆ ئەحمەد ئەکتۆرس | Ahmed Actros",
-        emailLabel: "ئیمەیڵی خاوەن کار",
-        passwordLabel: "وشەی نهێنی",
-        loginBtn: "چوونەژوورەوە",
-        kpiCustomers: "کڕیارەکان",
-        kpiInvoices: "کۆی پسوولەکان (دۆلار / دینار)",
-        kpiBalance: "باڵانسی ماوە (دۆلار / دینار)",
-        kpiParts: "دانەی پارچەکانی گەراج",
-        tabCustomers: "کڕیارەکان",
-        tabLedger: "تۆماری دارایی و پسوولە",
-        tabInventory: "کۆگای گەراج و بارە هاتووەکان",
-        addCustomer: "زیادکردنی کڕیار",
-        custNamePh: "ناوی کڕیار یان کۆمپانیا",
-        custPhonePh: "تەلەفۆن (+964...)",
-        custRegionPh: "شار / ناوچە (هەولێر، دهۆک...)",
-        custNotesPh: "مۆدێلی ئەکتۆرس / ژمارەی شاسی / تێبینی",
-        saveCustomerBtn: "پاشەکەوتکردنی کڕیار",
-        customerList: "لیستی کڕیارەکان",
-        custSearchPh: "گەڕان بۆ کڕیار...",
-        thCustName: "ناو",
-        thCustPhone: "تەلەفۆن",
-        thCustRegion: "ناوچە",
-        thCustNotes: "تێبینی بارهەڵگر",
-        thCustAction: "کردار",
-        newTx: "پسوولە یان پارەدانی نوێ",
-        invNoLabel: "ژمارەی پسوولە / سەرچاوە",
-        txCustLabel: "کڕیار",
-        txTypeLabel: "جۆر",
-        optInvoice: "پسوولە",
-        optPayment: "پارەدان",
-        txStatusLabel: "دۆخ",
-        optDue: "قەرز / ماوە",
-        optPartial: "بەشێک دراوە",
-        optPaid: "دراوە",
-        txUsdLabel: "بڕ (USD)",
-        txIqdLabel: "بڕ (IQD)",
-        optCashUsd: "کاش (دۆلار)",
-        optCashIqd: "کاش (دینار)",
-        optTransfer: "حەواڵە (FIB / FastPay)",
-        optCredit: "قەرز / ماوە",
-        txNotesPh: "پارچەکان / وردەکاری / تێبینی",
-        saveTxBtn: "پاشەکەوتکردنی تۆمار",
-        ledgerEntries: "تۆماری دارایی",
-        thInv: "پسوولە",
-        thTxCust: "کڕیار",
-        thTxType: "جۆر",
-        thTxAmt: "USD / IQD",
-        thTxStatus: "دۆخ",
-        thTxActions: "کردارەکان",
-        pdfPreviewTitle: "پێشبینینی پسوولەی PDF",
-        exportPdfBtn: "هەناردنی پسوولەی PDF",
-        billedTo: "پسوولە بۆ",
-        invTotals: "کۆی گشتی",
-        invNotesLabel: "وردەکاری / تێبینی",
-        addPart: "زیادکردنی پارچەی گەراج / بار",
-        partNamePh: "ناوی پارچە (نموونە: برێک پادی ئەکتۆرس MP4)",
-        partOemPh: "ژمارەی پارچە / OEM",
-        partCategoryPh: "پۆل (مەکینە، هەوا، برێک...)",
-        condNew: "نوێ",
-        condShipment: "باری هاتوو لە ڕێگا",
-        condUsed: "بەکارهاتوو / ئەسڵی",
-        partQtyLabel: "بڕ / ژمارە",
-        partMinLabel: "ئاگادارکردنەوەی کەمی کۆگا",
-        partLocationPh: "ڕەفە / بەش / کاتی گەیشتنی بار",
-        partCostLabel: "تێچوو (USD)",
-        partPriceLabel: "نرخی فرۆشتن (USD)",
-        savePartBtn: "پاشەکەوتکردنی پارچە",
-        inventoryList: "پارچە ماوەکانی گەراج و بارە هاتووەکان",
-        partSearchPh: "گەڕان بۆ پارچە یان OEM...",
-        thPart: "پارچە",
-        thPartLoc: "دۆخ / شوێن",
-        thPartQty: "ژمارە",
-        thPartPrice: "نرخ (USD)",
-        thPartAdj: "گۆڕین"
       },
       tr: {
         dir: "ltr",
@@ -836,7 +849,7 @@
     }
 
     function applyTranslations(lang) {
-      const pack = I18N[lang] || I18N.en;
+      const pack = I18N[lang] || I18N.ku;
       document.documentElement.lang = lang;
       document.documentElement.dir = pack.dir;
 
@@ -958,6 +971,17 @@
       return `${dd}/${mm}/${yyyy}`;
     }
 
+    function translateTypeKu(entryType) {
+      return entryType === "payment" ? "پارەدان" : "پسوولە";
+    }
+
+    function translateStatusKu(statusVal) {
+      const s = String(statusVal || "").toLowerCase();
+      if (s === "paid") return "دراوە";
+      if (s === "partial") return "بەشێک دراوە";
+      return "قەرز / ماوە";
+    }
+
     function syncUsdToIqd() {
       const usd = Number(document.getElementById("txUsd").value || 0);
       document.getElementById("txIqd").value = Math.round(usd * state.fxRate);
@@ -1025,7 +1049,7 @@
       document.getElementById("portalView").classList.remove("hidden");
       document.getElementById("signOutBtn").classList.remove("hidden");
       document.getElementById("fxRateInput").value = state.fxRate;
-      const savedLang = localStorage.getItem("actros_lang") || document.getElementById("langSelect").value || "en";
+      const savedLang = localStorage.getItem("actros_lang") || document.getElementById("langSelect").value || "ku";
       document.getElementById("langSelect").value = savedLang;
       applyTranslations(savedLang);
       await loadAllData();
@@ -1096,7 +1120,7 @@
     }
 
     async function deleteCustomer(id) {
-      if (!db || !confirm("Delete this customer?")) return;
+      if (!db || !confirm("دڵنیایت لە سڕینەوەی ئەم کڕیارە؟")) return;
       const { error } = await db.from("customers").delete().eq("id", id);
       if (error) return alert(error.message);
       await loadAllData();
@@ -1120,13 +1144,13 @@
             <button onclick="deleteCustomer('${c.id}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">No customers yet</td></tr>`;
+      `).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">هیچ کڕیارێک تۆمار نەکراوە</td></tr>`;
     }
 
     function populateCustomerSelect() {
       const sel = document.getElementById("txCustomerId");
       if (!sel) return;
-      sel.innerHTML = `<option value="">Walk-in / General</option>` + state.customers.map(c =>
+      sel.innerHTML = `<option value="">کڕیاری سەردانیکەر / گشتی</option>` + state.customers.map(c =>
         `<option value="${c.id}">${escapeHtml(c.full_name)}</option>`
       ).join("");
     }
@@ -1158,9 +1182,9 @@
       if (!tx) return;
       const cust = state.customers.find(c => c.id === tx.customer_id);
       document.getElementById("invPreviewNo").textContent = tx.invoice_no;
-      document.getElementById("invPreviewDate").textContent = new Date(tx.created_at).toLocaleDateString();
-      document.getElementById("invPreviewStatus").textContent = `${tx.entry_type.toUpperCase()} • ${tx.status}`;
-      document.getElementById("invPreviewCustomer").textContent = cust ? cust.full_name : "Walk-in Customer";
+      document.getElementById("invPreviewDate").textContent = formatDateDMY(tx.created_at);
+      document.getElementById("invPreviewStatus").textContent = `${translateTypeKu(tx.entry_type)} • ${translateStatusKu(tx.status)}`;
+      document.getElementById("invPreviewCustomer").textContent = cust ? cust.full_name : "کڕیاری سەردانیکەر";
       document.getElementById("invPreviewPhone").textContent = cust?.phone || "";
       document.getElementById("invPreviewUsd").textContent = formatUsd(tx.amount_usd);
       document.getElementById("invPreviewIqd").textContent = formatIqd(tx.amount_iqd);
@@ -1174,39 +1198,21 @@
         return `
           <tr>
             <td class="py-2 pr-2 font-mono text-amber-300">${escapeHtml(tx.invoice_no)}</td>
-            <td class="py-2 pr-2 text-white">${escapeHtml(cust ? cust.full_name : "Walk-in")}</td>
-            <td class="py-2 pr-2 capitalize text-slate-300">${escapeHtml(tx.entry_type)}</td>
+            <td class="py-2 pr-2 text-white">${escapeHtml(cust ? cust.full_name : "کڕیاری سەردانیکەر")}</td>
+            <td class="py-2 pr-2 text-slate-300">${escapeHtml(translateTypeKu(tx.entry_type))}</td>
             <td class="py-2 pr-2">
               <div class="font-semibold text-white">${formatUsd(tx.amount_usd)}</div>
               <div class="text-[11px] text-slate-400">${formatIqd(tx.amount_iqd)}</div>
             </td>
-            <td class="py-2 pr-2 text-slate-200">${escapeHtml(tx.status)}</td>
+            <td class="py-2 pr-2 text-slate-200">${escapeHtml(translateStatusKu(tx.status))}</td>
             <td class="py-2 text-right space-x-1">
               <button onclick="selectInvoiceForPreview('${tx.id}')" class="rounded bg-amber-500/20 px-2 py-1 text-amber-300 hover:bg-amber-500/30">Preview</button>
               <button type="button" onclick="openEditTransaction('${tx.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
-              ${tx.entry_type === "payment" ? `<button onclick="deletePayment('${tx.id}', '${tx.customer_id || ""}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>` : ``}
+              <button type="button" onclick="deleteTransaction('${tx.id}', '${tx.customer_id || ""}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">No ledger entries yet</td></tr>`;
-    }
-
-    function ensureHtml2Canvas() {
-      return new Promise((resolve) => {
-        if (typeof window.html2canvas === "function") return resolve(true);
-        const existing = document.querySelector('script[data-auto-html2canvas="1"]');
-        if (existing) {
-          existing.addEventListener("load", () => resolve(typeof window.html2canvas === "function"), { once: true });
-          existing.addEventListener("error", () => resolve(false), { once: true });
-          return;
-        }
-        const script = document.createElement("script");
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-        script.dataset.autoHtml2canvas = "1";
-        script.onload = () => resolve(typeof window.html2canvas === "function");
-        script.onerror = () => resolve(false);
-        document.head.appendChild(script);
-      });
+      }).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">هیچ تۆمارێکی دارایی نییە</td></tr>`;
     }
 
     function openCustomerProfile(customerId) {
@@ -1237,8 +1243,8 @@
 
       setText("profCustName", cust.full_name);
       setText("profCustMeta", [cust.phone, cust.city_region, cust.truck_notes].filter(Boolean).join(" • ") || "—");
-      setText("profSummaryUsd", `Billed: ${formatUsd(billedUsd)} | Paid: ${formatUsd(paidUsd)} | Due: ${formatUsd(balanceUsd)}`);
-      setText("profSummaryIqd", `Billed: ${formatIqd(billedIqd)} | Paid: ${formatIqd(paidIqd)} | Due: ${formatIqd(balanceIqd)}`);
+      setText("profSummaryUsd", `پسوولە: ${formatUsd(billedUsd)} | دراو: ${formatUsd(paidUsd)} | ماوە: ${formatUsd(balanceUsd)}`);
+      setText("profSummaryIqd", `پسوولە: ${formatIqd(billedIqd)} | دراو: ${formatIqd(paidIqd)} | ماوە: ${formatIqd(balanceIqd)}`);
 
       const dlBtn = document.getElementById("downloadStatementBtn");
       if (dlBtn) dlBtn.onclick = () => downloadCustomerStatementPdf(cust.id);
@@ -1250,100 +1256,67 @@
         <tr>
           <td class="py-2 pr-2 font-mono font-semibold text-amber-700">${escapeHtml(tx.invoice_no)}</td>
           <td class="py-2 pr-2 text-slate-700">${escapeHtml(formatDateDMY(tx.created_at))}</td>
-          <td class="py-2 pr-2 capitalize text-slate-800">${escapeHtml(tx.entry_type)}</td>
+          <td class="py-2 pr-2 text-slate-800">${escapeHtml(translateTypeKu(tx.entry_type))}</td>
           <td class="py-2 pr-2 font-semibold text-slate-900">${formatUsd(tx.amount_usd)} / ${formatIqd(tx.amount_iqd)}</td>
-          <td class="py-2 pr-2 text-slate-700">${escapeHtml(tx.status)}</td>
+          <td class="py-2 pr-2 text-slate-700">${escapeHtml(translateStatusKu(tx.status))}</td>
           <td class="py-2 text-right">
-            ${tx.entry_type === "payment"
-              ? `<button type="button" onclick="deletePayment('${tx.id}', '${cust.id}')" class="rounded bg-rose-600/15 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-600/25">Delete</button>`
-              : `<span class="text-slate-400">—</span>`}
+            <button type="button" onclick="deleteTransaction('${tx.id}', '${cust.id}')" class="rounded bg-rose-600/15 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-600/25">سڕینەوە</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-500">No entries for this customer</td></tr>`;
+      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-500">هیچ تۆمارێک بۆ ئەم کڕیارە نییە</td></tr>`;
     }
 
-    async function deletePayment(txId, customerId) {
+    async function deleteTransaction(txId, customerId) {
       if (!db) return;
       const tx = state.transactions.find(t => t.id === txId);
-      if (!tx || tx.entry_type !== "payment") return;
-      if (!confirm(`Delete payment ${tx.invoice_no}?`)) return;
+      if (!tx) return;
+      const labelKu = tx.entry_type === "payment" ? "پارەدانی" : "پسوولەی";
+      if (!confirm(`دڵنیایت لە سڕینەوەی ${labelKu} ${tx.invoice_no}؟`)) return;
 
       const { error } = await db
         .from("transactions")
         .delete()
-        .eq("id", txId)
-        .eq("entry_type", "payment");
+        .eq("id", txId);
 
       if (error) return alert(error.message);
       await loadAllData();
       if (customerId) openCustomerProfile(customerId);
     }
 
-    function buildStatementHeaderHtml(todayStr) {
-      return `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
-          <img src="IMG_9568.jpeg" alt="Ahmed Actros Logo" style="height:46px;width:46px;border-radius:6px;border:1px solid #cbd5e1;object-fit:cover;flex-shrink:0;" />
-          <div style="text-align:center;flex:1;line-height:1.35;">
-            <div style="font-size:15px;font-weight:800;letter-spacing:0.4px;color:#0f172a;">AHMED ACTROS | أحمد أكتروس</div>
-            <div style="font-size:10.5px;color:#334155;">North Industrial Area (In Safeen), Erbil 44001 IRQ</div>
-            <div style="font-size:10.5px;color:#334155;">+964 750 461 8256 • TikTok: @actros.erbil</div>
-          </div>
-          <div style="width:46px;flex-shrink:0;"></div>
-        </div>
-      `;
+    function printKurdishHtml(innerHtml) {
+      const container = document.getElementById("printSheetContainer");
+      if (!container) {
+        window.print();
+        return;
+      }
+      container.innerHTML = innerHtml;
+      setTimeout(() => {
+        window.print();
+      }, 120);
     }
 
-    function buildStatementMetaAndTotalHtml(customer, todayStr, rowsHtml, totalBilledIqd, includeMeta) {
-      const metaBlock = includeMeta ? `
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;color:#0f172a;font-weight:700;">
-          <div>
-            <div style="font-size:10px;letter-spacing:0.4px;color:#475569;">TO:</div>
-            <div style="font-size:13px;margin-top:2px;">${escapeHtml(customer.full_name || "Customer")}</div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:13px;letter-spacing:0.4px;">STATEMENT</div>
-            <div style="font-size:10.5px;margin-top:2px;color:#1e293b;">DATE: ${escapeHtml(todayStr)}</div>
-          </div>
-        </div>
-      ` : "";
-
-      const totalBlock = totalBilledIqd !== null && totalBilledIqd !== undefined ? `
-        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
-          <table style="border-collapse:collapse;font-size:11.5px;font-weight:800;color:#0f172a;">
-            <tr>
-              <td style="padding:6px 12px;text-align:right;letter-spacing:0.3px;">TOTAL BILLED:</td>
-              <td style="border:1px solid #94a3b8;background:#f8fafc;padding:6px 12px;text-align:right;min-width:115px;">${escapeHtml(formatIqdNumber(totalBilledIqd))}</td>
-            </tr>
-          </table>
-        </div>
-      ` : "";
-
+    function buildInvoiceDesignHeaderKu(badgeText) {
       return `
-        <div class="stmt-page" style="width:746px;background:#ffffff;color:#0f172a;padding:22px 24px;font-family:Arial,sans-serif;box-sizing:border-box;">
-          ${buildStatementHeaderHtml(todayStr)}
-          ${metaBlock}
-          <table style="width:100%;border-collapse:collapse;font-size:10.5px;color:#0f172a;">
-            <thead>
-              <tr style="background:#e2e8f0;font-weight:700;">
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:14%;">DATE</th>
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:14%;">TYPE</th>
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:54%;">DESCRIPTION / MEMO</th>
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:18%;">AMOUNT (IQD)</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rowsHtml}
-            </tbody>
-          </table>
-          ${totalBlock}
+        <div style="background:#0f172a;color:#f8fafc;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img src="IMG_9568.jpeg" alt="Ahmed Actros Logo" style="width:52px;height:52px;border-radius:8px;border:1px solid #f59e0b;object-fit:cover;background:#020617;" />
+            <div style="text-align:right;line-height:1.4;">
+              <div style="font-size:15px;font-weight:800;color:#fbbf24;">AHMED ACTROS | أحمد أكتروس</div>
+              <div style="font-size:11px;color:#e2e8f0;">North Industrial Area (In Safeen), Erbil 44001 IRQ</div>
+              <div style="font-size:11px;color:#cbd5e1;">تەلەفۆن / وەتساپ: +964 750 461 8256 • TikTok: @actros.erbil</div>
+              <div style="font-size:10px;color:#94a3b8;">کاتەکانی کارکردن: شەممە–پێنجشەممە 07:00–19:00</div>
+            </div>
+          </div>
+          <div style="background:#f59e0b;color:#0f172a;font-weight:800;font-size:11px;padding:5px 10px;border-radius:6px;white-space:nowrap;">
+            ${escapeHtml(badgeText)}
+          </div>
         </div>
       `;
     }
 
     async function downloadCustomerStatementPdf(customerId) {
       const cust = state.customers.find(c => c.id === customerId);
-      const JsPDF = window.jspdf?.jsPDF || window.jsPDF;
-      if (!cust || !JsPDF) return;
+      if (!cust) return;
 
       const entries = state.transactions
         .filter(t => t.customer_id === customerId)
@@ -1355,168 +1328,125 @@
         .filter(tx => tx.entry_type !== "payment")
         .reduce((sum, tx) => sum + Number(tx.amount_iqd || 0), 0);
 
-      const formattedRows = entries.map(tx => {
-        const typeText = tx.entry_type === "payment" ? "Payment" : "Invoice";
-        const memoText = tx.notes || tx.payment_method || (tx.invoice_no ? `BL NUMBER: ${tx.invoice_no}` : "");
-        const amountText = formatIqdNumber(tx.amount_iqd);
+      const rowsHtml = entries.map(tx => {
+        const typeKu = translateTypeKu(tx.entry_type);
+        const memoText = tx.notes || tx.payment_method || (tx.invoice_no ? `پسوولە: ${tx.invoice_no}` : "—");
+        const amountIqdText = formatIqdNumber(tx.amount_iqd);
         const dateText = formatDateDMY(tx.created_at);
         return `
           <tr>
-            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;">${escapeHtml(dateText)}</td>
-            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;">${escapeHtml(typeText)}</td>
-            <td style="border:1px solid #cbd5e1;padding:5px 8px;word-break:break-word;">${escapeHtml(memoText)}</td>
-            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;white-space:nowrap;">${escapeHtml(amountText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;white-space:nowrap;">${escapeHtml(dateText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;white-space:nowrap;font-weight:700;">${escapeHtml(typeKu)}</td>
+            <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:right;">${escapeHtml(memoText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:left;white-space:nowrap;font-weight:700;">${escapeHtml(amountIqdText)}</td>
           </tr>
         `;
-      });
+      }).join("") || `
+        <tr>
+          <td colspan="4" style="border:1px solid #cbd5e1;padding:12px;text-align:center;color:#64748b;">هیچ تۆمارێک بۆ ئەم کڕیارە نییە</td>
+        </tr>
+      `;
 
-      const hasCanvas = await ensureHtml2Canvas();
-      if (hasCanvas) {
-        const container = document.createElement("div");
-        container.style.position = "fixed";
-        container.style.left = "-9999px";
-        container.style.top = "0";
-        container.style.background = "#ffffff";
-        container.setAttribute("lang", document.documentElement.lang || "en");
-        container.setAttribute("dir", "ltr");
+      const statementHtml = `
+        <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:18px;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
+          ${buildInvoiceDesignHeaderKu("کۆنووسی هەژمار")}
 
-        const firstPageChunk = formattedRows.slice(0, 22).join("") ||
-          `<tr><td colspan="4" style="border:1px solid #cbd5e1;padding:10px;text-align:center;">No transactions</td></tr>`;
-        const remainingRows = formattedRows.slice(22);
+          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:12px 14px;">
+            <div style="text-align:right;">
+              <div style="font-size:11px;font-weight:700;color:#64748b;">بۆ کڕیار:</div>
+              <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(cust.full_name || "کڕیار")}</div>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml([cust.phone, cust.city_region, cust.truck_notes].filter(Boolean).join(" • "))}</div>
+            </div>
+            <div style="text-align:left;">
+              <div style="font-size:13px;font-weight:800;color:#0f172a;">کۆنووسی هەژمار</div>
+              <div style="font-size:11px;font-weight:700;color:#475569;margin-top:3px;">بەروار: ${escapeHtml(todayStr)}</div>
+            </div>
+          </div>
 
-        const pageChunks = [];
-        if (remainingRows.length === 0) {
-          pageChunks.push(buildStatementMetaAndTotalHtml(cust, todayStr, firstPageChunk, totalBilledIqd, true));
-        } else {
-          pageChunks.push(buildStatementMetaAndTotalHtml(cust, todayStr, firstPageChunk, null, true));
-          const perPage = 26;
-          for (let i = 0; i < remainingRows.length; i += perPage) {
-            const slice = remainingRows.slice(i, i + perPage).join("");
-            const isLast = i + perPage >= remainingRows.length;
-            pageChunks.push(buildStatementMetaAndTotalHtml(cust, todayStr, slice, isLast ? totalBilledIqd : null, false));
-          }
-        }
+          <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:12px;color:#0f172a;">
+            <thead>
+              <tr style="background:#e2e8f0;color:#0f172a;font-weight:800;">
+                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:center;width:15%;">بەروار</th>
+                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:center;width:15%;">جۆر</th>
+                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:right;width:50%;">وردەکاری / تێبینی</th>
+                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:left;width:20%;">بڕ (IQD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
 
-        container.innerHTML = pageChunks.join("");
-        document.body.appendChild(container);
+          <div style="margin-top:12px;display:flex;justify-content:flex-start;">
+            <table style="border-collapse:collapse;font-size:13px;font-weight:800;color:#0f172a;">
+              <tr>
+                <td style="border:1px solid #94a3b8;background:#f8fafc;padding:8px 14px;text-align:right;">کۆی پسوولەکان:</td>
+                <td style="border:1px solid #94a3b8;background:#fef3c7;padding:8px 14px;text-align:left;min-width:130px;">${escapeHtml(formatIqd(totalBilledIqd))}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      `;
 
-        try {
-          const pages = Array.from(container.querySelectorAll(".stmt-page"));
-          const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-          const pageWidth = doc.internal.pageSize.getWidth();
-          const pageHeight = doc.internal.pageSize.getHeight();
-          const margin = 8;
-          const usableWidth = pageWidth - margin * 2;
-          const usableHeight = pageHeight - margin * 2;
-
-          for (let idx = 0; idx < pages.length; idx++) {
-            if (idx > 0) doc.addPage();
-            const canvas = await window.html2canvas(pages[idx], {
-              scale: 2,
-              useCORS: true,
-              backgroundColor: "#ffffff"
-            });
-            const imgData = canvas.toDataURL("image/png");
-            const imgHeight = (canvas.height * usableWidth) / canvas.width;
-            doc.addImage(imgData, "PNG", margin, margin, usableWidth, Math.min(imgHeight, usableHeight));
-          }
-
-          const safeName = (cust.full_name || "customer").replace(/[^a-z0-9-_]+/gi, "_");
-          doc.save(`${safeName}_Statement.pdf`);
-          return;
-        } finally {
-          container.remove();
-        }
-      }
-
-      const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(14);
-      doc.text(`Statement - ${cust.full_name}`, 14, 20);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.text(`Date: ${todayStr} | Total Billed: ${formatIqd(totalBilledIqd)}`, 14, 28);
-      doc.save(`${(cust.full_name || "customer").replace(/[^a-z0-9-_]+/gi, "_")}_Statement.pdf`);
+      printKurdishHtml(statementHtml);
     }
 
     function downloadInvoicePdf() {
       const invNo = document.getElementById("invPreviewNo")?.textContent?.trim() || "INV-2026-0001";
-      const invDate = document.getElementById("invPreviewDate")?.textContent?.trim() || "";
-      const invType = document.getElementById("invPreviewStatus")?.textContent?.trim() || "";
-      const custName = document.getElementById("invPreviewCustomer")?.textContent?.trim() || "";
+      const invDate = document.getElementById("invPreviewDate")?.textContent?.trim() || formatDateDMY(new Date());
+      const invStatus = document.getElementById("invPreviewStatus")?.textContent?.trim() || "پسوولە • قەرز / ماوە";
+      const custName = document.getElementById("invPreviewCustomer")?.textContent?.trim() || "کڕیاری سەردانیکەر";
       const custPhone = document.getElementById("invPreviewPhone")?.textContent?.trim() || "";
       const usdTotal = document.getElementById("invPreviewUsd")?.textContent?.trim() || "$0.00";
       const iqdTotal = document.getElementById("invPreviewIqd")?.textContent?.trim() || "0 IQD";
-      const notes = document.getElementById("invPreviewNotes")?.textContent?.trim() || "-";
+      const notes = document.getElementById("invPreviewNotes")?.textContent?.trim() || "—";
 
-      const JsPDF = window.jspdf?.jsPDF || window.jsPDF;
-      if (!JsPDF) {
-        window.print();
-        return;
-      }
+      const invoicePrintHtml = `
+        <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:18px;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
+          ${buildInvoiceDesignHeaderKu("پسوولەی فەرمی")}
 
-      const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:10px;">
+            <div style="text-align:right;">
+              <div style="font-size:14px;font-weight:800;color:#0f172a;">${escapeHtml(invNo)}</div>
+              <div style="font-size:11px;color:#475569;margin-top:2px;">بەروار: ${escapeHtml(invDate)}</div>
+            </div>
+            <div style="background:#fef3c7;color:#78350f;font-size:11px;font-weight:800;padding:5px 10px;border-radius:6px;">
+              ${escapeHtml(invStatus)}
+            </div>
+          </div>
 
-      doc.setFillColor(15, 23, 42);
-      doc.rect(14, 14, 182, 30, "F");
-      doc.setTextColor(245, 158, 11);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(16);
-      doc.text("AHMED ACTROS AUTO PARTS", 20, 26);
+          <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:12px;color:#0f172a;">
+            <thead>
+              <tr style="background:#e2e8f0;font-weight:800;">
+                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:right;width:45%;">بۆ کڕیار</th>
+                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:right;width:35%;">کۆی گشتی (USD)</th>
+                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:left;width:20%;">کۆی گشتی (IQD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="border:1px solid #cbd5e1;padding:10px;vertical-align:top;">
+                  <div style="font-weight:800;font-size:13px;">${escapeHtml(custName)}</div>
+                  <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(custPhone)}</div>
+                </td>
+                <td style="border:1px solid #cbd5e1;padding:10px;vertical-align:top;font-weight:800;font-size:13px;">
+                  ${escapeHtml(usdTotal)}
+                </td>
+                <td style="border:1px solid #cbd5e1;padding:10px;vertical-align:top;text-align:left;font-weight:800;font-size:13px;">
+                  ${escapeHtml(iqdTotal)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
 
-      doc.setTextColor(226, 232, 240);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.text("North Industrial Area (In Safeen), Erbil 44001, Iraq", 20, 33);
-      doc.text("Phone / WhatsApp: +964 750 461 8256  |  Hours: Sat-Thu 07:00-19:00", 20, 39);
+          <div style="margin-top:14px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:10px 12px;">
+            <div style="font-size:11px;font-weight:800;color:#334155;">وردەکاری / پارچەکان / تێبینی:</div>
+            <div style="font-size:12px;color:#0f172a;margin-top:4px;white-space:pre-line;">${escapeHtml(notes)}</div>
+          </div>
+        </div>
+      `;
 
-      doc.setTextColor(15, 23, 42);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(13);
-      doc.text(invNo, 14, 56);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(71, 85, 105);
-      doc.text(`Date: ${invDate}   |   ${invType}`, 14, 62);
-
-      doc.setDrawColor(203, 213, 225);
-      doc.roundedRect(14, 69, 182, 24, 2, 2);
-      doc.setFontSize(8.5);
-      doc.setTextColor(100, 116, 139);
-      doc.text("BILLED TO", 19, 76);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
-      doc.setTextColor(15, 23, 42);
-      doc.text(custName, 19, 83);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(71, 85, 105);
-      doc.text(custPhone, 19, 89);
-
-      doc.setFillColor(248, 250, 252);
-      doc.roundedRect(14, 99, 182, 26, 2, 2, "FD");
-      doc.setFontSize(8.5);
-      doc.setTextColor(100, 116, 139);
-      doc.text("TOTAL AMOUNT", 19, 106);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(14);
-      doc.setTextColor(15, 23, 42);
-      doc.text(usdTotal, 19, 114);
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10.5);
-      doc.setTextColor(71, 85, 105);
-      doc.text(iqdTotal, 19, 121);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(9.5);
-      doc.setTextColor(15, 23, 42);
-      doc.text("Details / Parts / Notes:", 14, 136);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(51, 65, 85);
-      const wrappedNotes = doc.splitTextToSize(notes, 180);
-      doc.text(wrappedNotes, 14, 143);
-
-      doc.save(`${invNo}.pdf`);
+      printKurdishHtml(invoicePrintHtml);
     }
 
     async function addPart(e) {
@@ -1578,7 +1508,7 @@
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">No parts in garage inventory yet</td></tr>`;
+      }).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">هیچ پارچەیەک لە کۆگادا نییە</td></tr>`;
     }
 
     function escapeHtml(str) {
@@ -1598,7 +1528,7 @@
       if (custSelect) {
         const customers = Array.isArray(state.customers) ? state.customers : [];
         custSelect.innerHTML =
-          `<option value="">Walk-in / General</option>` +
+          `<option value="">کڕیاری سەردانیکەر / گشتی</option>` +
           customers
             .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.full_name || "Unnamed Customer")}</option>`)
             .join("");
@@ -1608,7 +1538,7 @@
       document.getElementById("editTxId").value = tx.id;
       document.getElementById("editTxCustomerId").value = tx.customer_id || "";
       document.getElementById("editTxTitle").textContent =
-        `Edit ${tx.entry_type === "payment" ? "Payment" : "Invoice"} — ${tx.invoice_no || ""}`;
+        `دەستکاری ${translateTypeKu(tx.entry_type)} — ${tx.invoice_no || ""}`;
       document.getElementById("editTxUsd").value = Number(tx.amount_usd || 0);
       document.getElementById("editTxIqd").value = Math.round(Number(tx.amount_iqd || 0));
       document.getElementById("editTxStatus").value = tx.status || "Due";
@@ -1660,7 +1590,7 @@
     }
 
     (async function init() {
-      const savedLang = localStorage.getItem("actros_lang") || "en";
+      const savedLang = localStorage.getItem("actros_lang") || "ku";
       document.getElementById("langSelect").value = savedLang;
       applyTranslations(savedLang);
       if (!db) {
@@ -1678,7 +1608,7 @@
   <div id="editTxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
     <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-xl">
       <div class="mb-3 flex items-center justify-between">
-        <h3 id="editTxTitle" class="text-base font-bold text-amber-300">Edit Entry</h3>
+        <h3 id="editTxTitle" class="text-base font-bold text-amber-300">دەستکاری تۆمار</h3>
         <button type="button" onclick="closeEditTransactionModal()" class="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700">✕</button>
       </div>
 
@@ -1687,46 +1617,46 @@
         <input type="hidden" id="editTxCustomerId" />
 
         <div>
-          <label class="mb-1 block text-xs text-slate-300">Customer</label>
+          <label class="mb-1 block text-xs text-slate-300">کڕیار / Customer</label>
           <select id="editTxCustomerSelect" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
-            <option value="">Walk-in / General</option>
+            <option value="">کڕیاری سەردانیکەر / گشتی</option>
           </select>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs text-slate-300">Amount (USD)</label>
+            <label class="mb-1 block text-xs text-slate-300">بڕ (USD)</label>
             <input id="editTxUsd" type="number" step="0.01" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="mb-1 block text-xs text-slate-300">Amount (IQD)</label>
+            <label class="mb-1 block text-xs text-slate-300">بڕ (IQD)</label>
             <input id="editTxIqd" type="number" step="1" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs text-slate-300">Status</label>
+            <label class="mb-1 block text-xs text-slate-300">دۆخ / Status</label>
             <select id="editTxStatus" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
-              <option value="Due">Due</option>
-              <option value="Partial">Partial</option>
-              <option value="Paid">Paid</option>
+              <option value="Due">قەرز / ماوە (Due)</option>
+              <option value="Partial">بەشێک دراوە (Partial)</option>
+              <option value="Paid">دراوە (Paid)</option>
             </select>
           </div>
           <div>
-            <label class="mb-1 block text-xs text-slate-300">Payment Method</label>
+            <label class="mb-1 block text-xs text-slate-300">شێوازی پارەدان</label>
             <input id="editTxMethod" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           </div>
         </div>
 
         <div>
-          <label class="mb-1 block text-xs text-slate-300">Details / Parts / Notes</label>
+          <label class="mb-1 block text-xs text-slate-300">وردەکاری / پارچەکان / تێبینی</label>
           <textarea id="editTxNotes" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEditTransactionModal()" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">Cancel</button>
-          <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">Save Changes</button>
+          <button type="button" onclick="closeEditTransactionModal()" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">پاشگەزبوونەوە</button>
+          <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">پاشەکەوتکردن</button>
         </div>
       </form>
     </div>
