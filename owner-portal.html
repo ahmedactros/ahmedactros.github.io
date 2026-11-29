@@ -221,9 +221,12 @@
             <p id="profSummaryUsd" class="mt-1 text-xs font-semibold text-white"></p>
             <p id="profSummaryIqd" class="text-xs text-slate-300"></p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button id="downloadStatementBtn" type="button" class="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">
               هەناردنی کۆنووسی هەژمار (PDF)
+            </button>
+            <button id="shareStatementBtn" type="button" class="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+              هاوبەشیکردنی کۆنووس
             </button>
             <button type="button" onclick="document.getElementById('customerProfilePanel').classList.add('hidden')" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300">
               داخستن
@@ -326,9 +329,14 @@
           <div class="rounded-xl border border-slate-800 bg-slatecard p-5">
             <div class="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
               <h3 id="t_pdfPreviewTitle" class="text-sm font-bold text-amber-400">PDF Invoice Preview</h3>
-              <button id="t_exportPdfBtn" onclick="downloadInvoicePdf()" class="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400">
-                Export PDF Invoice
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="t_shareInvBtn" onclick="shareInvoiceDocument()" class="rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">
+                  هاوبەشیکردنی پسوولە
+                </button>
+                <button id="t_exportPdfBtn" onclick="downloadInvoicePdf()" class="rounded-lg bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400">
+                  Export PDF Invoice
+                </button>
+              </div>
             </div>
             <div id="invoiceSheet" class="rounded-xl bg-white p-6 text-slate-900 shadow">
               <div class="rounded-lg bg-slate-900 p-4 text-white">
@@ -994,6 +1002,31 @@
       return `${dd}/${mm}/${yyyy}`;
     }
 
+    function formatFileDateDMY(dateVal) {
+      const formatted = formatDateDMY(dateVal);
+      const match = formatted.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (match) return `${match[1]}-${match[2]}-${match[3]}`;
+      return String(formatted || "Date").replace(/[\\/:*?"<>|]+/g, "-").trim();
+    }
+
+    function sanitizeFileNamePart(rawVal, fallback = "Customer") {
+      const cleaned = String(rawVal || "")
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, " ")
+        .replace(/\s+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      return cleaned || fallback;
+    }
+
+    function buildDocumentBaseName({ prefix = "", customerName = "Customer", dateVal = new Date() }) {
+      const safeCustomer = sanitizeFileNamePart(customerName, "Customer");
+      const safeDate = formatFileDateDMY(dateVal);
+      const safePrefix = sanitizeFileNamePart(prefix, "");
+      return safePrefix
+        ? `${safePrefix}_${safeCustomer}_${safeDate}`
+        : `${safeCustomer}_${safeDate}`;
+    }
+
     function translateTypeKu(entryType) {
       return entryType === "payment" ? "پارەدان" : "پسوولە";
     }
@@ -1272,6 +1305,9 @@
       const dlBtn = document.getElementById("downloadStatementBtn");
       if (dlBtn) dlBtn.onclick = () => downloadCustomerStatementPdf(cust.id);
 
+      const shareBtn = document.getElementById("shareStatementBtn");
+      if (shareBtn) shareBtn.onclick = () => shareCustomerStatement(cust.id);
+
       const body = document.getElementById("profTxBody");
       if (!body) return;
 
@@ -1306,9 +1342,10 @@
       if (customerId) openCustomerProfile(customerId);
     }
 
-    function openStandaloneKurdishSheet(innerHtml, docTitle = "Ahmed Actros") {
+    function buildStandaloneKurdishHtml(innerHtml, docTitle = "Ahmed Actros", fileBaseName = "Ahmed_Actros") {
       const originHref = window.location.href.replace(/[^/]*$/, "");
-      const fullDoc = `<!DOCTYPE html>
+      const safeFileBase = sanitizeFileNamePart(fileBaseName, "Ahmed_Actros");
+      return `<!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -1334,20 +1371,54 @@
       color: #f8fafc;
       padding: 10px 14px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       z-index: 10;
     }
+    .toolbar-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .toolbar-title {
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .toolbar-filename {
+      font-size: 11px;
+      color: #fbbf24;
+      direction: ltr;
+      text-align: right;
+      word-break: break-all;
+    }
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     .toolbar button {
-      background: #f59e0b;
-      color: #0f172a;
       border: none;
       border-radius: 6px;
       padding: 6px 12px;
       font-weight: 800;
       font-size: 12px;
       cursor: pointer;
+    }
+    .btn-copy {
+      background: #334155;
+      color: #f8fafc;
+    }
+    .btn-share {
+      background: #10b981;
+      color: #0f172a;
+    }
+    .btn-print {
+      background: #f59e0b;
+      color: #0f172a;
     }
     .sheet-wrap {
       width: 100%;
@@ -1375,12 +1446,64 @@
 </head>
 <body>
   <div class="toolbar">
-    <span style="font-size:12px;font-weight:700;">${escapeHtml(docTitle)}</span>
-    <button type="button" onclick="window.print()">چاپ / PDF</button>
+    <div class="toolbar-meta">
+      <span class="toolbar-title">${escapeHtml(docTitle)}</span>
+      <span id="sheetFileNameBadge" class="toolbar-filename">${escapeHtml(safeFileBase)}</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-copy" onclick="copySuggestedFileName()">کۆپیکردنی ناو</button>
+      <button type="button" class="btn-share" onclick="shareNamedSheet()">هاوبەشیکردن</button>
+      <button type="button" class="btn-print" onclick="window.print()">چاپ / PDF</button>
+    </div>
   </div>
-  <div class="sheet-wrap">${innerHtml}</div>
+  <div id="sheetContent" class="sheet-wrap">${innerHtml}</div>
+  <script>
+    const FILE_BASE_NAME = ${JSON.stringify(safeFileBase)};
+    function copySuggestedFileName() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(FILE_BASE_NAME).catch(() => {});
+      }
+      const badge = document.getElementById("sheetFileNameBadge");
+      if (badge) {
+        const orig = badge.textContent;
+        badge.textContent = "کۆپی کرا: " + FILE_BASE_NAME;
+        setTimeout(() => { badge.textContent = orig; }, 2000);
+      }
+    }
+    async function shareNamedSheet() {
+      const sheetEl = document.getElementById("sheetContent");
+      const htmlString = "<!DOCTYPE html>\\n" + document.documentElement.outerHTML;
+      const htmlFile = new File([htmlString], FILE_BASE_NAME + ".html", { type: "text/html;charset=utf-8" });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [htmlFile] })) {
+        try {
+          await navigator.share({
+            title: FILE_BASE_NAME,
+            text: (sheetEl ? sheetEl.innerText.trim().slice(0, 200) : FILE_BASE_NAME),
+            files: [htmlFile]
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      const blob = new Blob([htmlString], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = FILE_BASE_NAME + ".html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+  <\/script>
 </body>
 </html>`;
+    }
+
+    function openStandaloneKurdishSheet(innerHtml, docTitle = "Ahmed Actros", fileBaseName = "Ahmed_Actros") {
+      const fullDoc = buildStandaloneKurdishHtml(innerHtml, docTitle, fileBaseName);
+      const safeFileBase = sanitizeFileNamePart(fileBaseName, "Ahmed_Actros");
 
       const win = window.open("", "_blank");
       if (win) {
@@ -1392,7 +1515,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${docTitle.replace(/\s+/g, "_")}.html`;
+        a.download = `${safeFileBase}.html`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1400,8 +1523,29 @@
       }
     }
 
-    function printKurdishHtml(innerHtml) {
-      openStandaloneKurdishSheet(innerHtml, "Ahmed Actros — کۆنووسی هەژمار / پسوولە");
+    async function shareKurdishHtmlFile(innerHtml, docTitle, fileBaseName) {
+      const safeFileBase = sanitizeFileNamePart(fileBaseName, "Ahmed_Actros");
+      const fullDoc = buildStandaloneKurdishHtml(innerHtml, docTitle, safeFileBase);
+      const file = new File([fullDoc], `${safeFileBase}.html`, { type: "text/html;charset=utf-8" });
+
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: safeFileBase,
+            text: docTitle,
+            files: [file]
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      openStandaloneKurdishSheet(innerHtml, docTitle, safeFileBase);
+    }
+
+    function printKurdishHtml(innerHtml, docTitle = "Ahmed Actros — کۆنووسی هەژمار / پسوولە", fileBaseName = "Ahmed_Actros") {
+      openStandaloneKurdishSheet(innerHtml, docTitle, fileBaseName);
     }
 
     function buildInvoiceDesignHeaderKu(badgeText) {
@@ -1423,16 +1567,23 @@
       `;
     }
 
-    async function downloadCustomerStatementPdf(customerId) {
+    function buildCustomerStatementPayload(customerId) {
       const cust = state.customers.find(c => c.id === customerId);
-      if (!cust) return;
+      if (!cust) return null;
 
       const entries = state.transactions
         .filter(t => t.customer_id === customerId)
         .slice()
         .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
 
-      const todayStr = formatDateDMY(new Date());
+      const todayObj = new Date();
+      const todayStr = formatDateDMY(todayObj);
+      const customerLabel = cust.full_name || "کڕیار";
+      const fileBaseName = buildDocumentBaseName({
+        prefix: "Statement",
+        customerName: customerLabel,
+        dateVal: todayObj
+      });
 
       let totalBilledIqd = 0;
       let totalPaidIqd = 0;
@@ -1478,7 +1629,7 @@
           <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:9px 12px;">
             <div style="text-align:right;">
               <div style="font-size:10.5px;font-weight:700;color:#64748b;">بۆ کڕیار:</div>
-              <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:1px;">${escapeHtml(cust.full_name || "کڕیار")}</div>
+              <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:1px;">${escapeHtml(customerLabel)}</div>
               <div style="font-size:10.5px;color:#475569;margin-top:1px;">${escapeHtml([cust.phone, cust.city_region, cust.truck_notes].filter(Boolean).join(" • "))}</div>
             </div>
             <div style="text-align:left;">
@@ -1532,10 +1683,26 @@
         </div>
       `;
 
-      printKurdishHtml(statementHtml);
+      return {
+        docTitle: `کۆنووسی هەژمار — ${customerLabel}`,
+        fileBaseName,
+        statementHtml
+      };
     }
 
-    function downloadInvoicePdf() {
+    async function downloadCustomerStatementPdf(customerId) {
+      const payload = buildCustomerStatementPayload(customerId);
+      if (!payload) return;
+      printKurdishHtml(payload.statementHtml, payload.docTitle, payload.fileBaseName);
+    }
+
+    async function shareCustomerStatement(customerId) {
+      const payload = buildCustomerStatementPayload(customerId);
+      if (!payload) return;
+      await shareKurdishHtmlFile(payload.statementHtml, payload.docTitle, payload.fileBaseName);
+    }
+
+    function buildInvoiceDocumentPayload() {
       const invNo = document.getElementById("invPreviewNo")?.textContent?.trim() || "INV-2026-0001";
       const invDate = document.getElementById("invPreviewDate")?.textContent?.trim() || formatDateDMY(new Date());
       const invStatus = document.getElementById("invPreviewStatus")?.textContent?.trim() || "پسوولە • قەرز / ماوە";
@@ -1544,6 +1711,12 @@
       const usdTotal = document.getElementById("invPreviewUsd")?.textContent?.trim() || "$0.00";
       const iqdTotal = document.getElementById("invPreviewIqd")?.textContent?.trim() || "0 IQD";
       const notes = document.getElementById("invPreviewNotes")?.textContent?.trim() || "—";
+
+      const fileBaseName = buildDocumentBaseName({
+        prefix: invNo,
+        customerName: custName,
+        dateVal: invDate
+      });
 
       const invoicePrintHtml = `
         <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
@@ -1590,7 +1763,21 @@
         </div>
       `;
 
-      printKurdishHtml(invoicePrintHtml);
+      return {
+        docTitle: `پسوولە — ${invNo} (${custName})`,
+        fileBaseName,
+        invoicePrintHtml
+      };
+    }
+
+    function downloadInvoicePdf() {
+      const payload = buildInvoiceDocumentPayload();
+      printKurdishHtml(payload.invoicePrintHtml, payload.docTitle, payload.fileBaseName);
+    }
+
+    async function shareInvoiceDocument() {
+      const payload = buildInvoiceDocumentPayload();
+      await shareKurdishHtmlFile(payload.invoicePrintHtml, payload.docTitle, payload.fileBaseName);
     }
 
     async function addPart(e) {
