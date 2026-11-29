@@ -189,44 +189,44 @@
           </div>
         </div>
       </div>
+
+      <div id="customerProfilePanel" class="hidden rounded-xl border border-slate-800 bg-slatecard p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h3 id="profCustName" class="text-base font-bold text-amber-400">Customer Name</h3>
+            <p id="profCustMeta" class="text-xs text-slate-400"></p>
+            <p id="profSummaryUsd" class="mt-1 text-xs font-semibold text-white"></p>
+            <p id="profSummaryIqd" class="text-xs text-slate-300"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="downloadStatementBtn" type="button" class="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">
+              Download Statement PDF
+            </button>
+            <button type="button" onclick="document.getElementById('customerProfilePanel').classList.add('hidden')" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300">
+              Close
+            </button>
+          </div>
+        </div>
+
+        <div id="customerStatementSheet" class="rounded-xl bg-white p-5 text-slate-900">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-300 text-slate-600">
+                <tr>
+                  <th class="py-2 pr-2">Ref / No.</th>
+                  <th class="py-2 pr-2">Date</th>
+                  <th class="py-2 pr-2">Type</th>
+                  <th class="py-2 pr-2">Amount</th>
+                  <th class="py-2 pr-2">Status</th>
+                  <th class="py-2 text-right">Payment Delete</th>
+                </tr>
+              </thead>
+              <tbody id="profTxBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
-        <div id="customerProfilePanel" class="hidden rounded-xl border border-slate-800 bg-slatecard p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-        <div>
-          <h3 id="profCustName" class="text-base font-bold text-amber-400">Customer Name</h3>
-          <p id="profCustMeta" class="text-xs text-slate-400"></p>
-          <p id="profSummaryUsd" class="mt-1 text-xs font-semibold text-white"></p>
-          <p id="profSummaryIqd" class="text-xs text-slate-300"></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="downloadStatementBtn" type="button" class="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">
-            Download Statement PDF
-          </button>
-          <button type="button" onclick="document.getElementById('customerProfilePanel').classList.add('hidden')" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300">
-            Close
-          </button>
-        </div>
-      </div>
-
-      <div id="customerStatementSheet" class="rounded-xl bg-white p-5 text-slate-900">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="border-b border-slate-300 text-slate-600">
-              <tr>
-                <th class="py-2 pr-2">Ref / No.</th>
-                <th class="py-2 pr-2">Date</th>
-                <th class="py-2 pr-2">Type</th>
-                <th class="py-2 pr-2">Amount</th>
-                <th class="py-2 pr-2">Status</th>
-                <th class="py-2 text-right">Payment Delete</th>
-              </tr>
-            </thead>
-            <tbody id="profTxBody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
 
     <!-- TAB 2: LEDGER & INVOICES -->
     <section id="tab-ledger" class="hidden space-y-6">
@@ -269,11 +269,11 @@
             </div>
           </div>
           <select id="txMethod" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
-  <option id="t_optCashUsd" value="Cash USD">Cash (USD)</option>
-  <option id="t_optCashIqd" value="Cash IQD">Cash (IQD)</option>
-  <option id="t_optTransfer" value="Transfer">Transfer (FIB / FastPay / Bank)</option>
-  <option id="t_optCredit" value="Credit / Due">Credit / Due</option>
-</select>
+            <option id="t_optCashUsd" value="Cash USD">Cash (USD)</option>
+            <option id="t_optCashIqd" value="Cash IQD">Cash (IQD)</option>
+            <option id="t_optTransfer" value="Transfer">Transfer (FIB / FastPay / Bank)</option>
+            <option id="t_optCredit" value="Credit / Due">Credit / Due</option>
+          </select>
 
           <textarea id="txNotes" rows="2" placeholder="Parts / line items / notes" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"></textarea>
           <button id="t_saveTxBtn" type="submit" class="w-full rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">Save Entry</button>
@@ -469,9 +469,9 @@
         txUsdLabel: "Amount (USD)",
         txIqdLabel: "Amount (IQD)",
         optCashUsd: "Cash (USD)",
-optCashIqd: "Cash (IQD)",
-optTransfer: "Transfer (FIB / FastPay / Bank)",
-optCredit: "Credit / Due",
+        optCashIqd: "Cash (IQD)",
+        optTransfer: "Transfer (FIB / FastPay / Bank)",
+        optCredit: "Credit / Due",
         txNotesPh: "Parts / line items / notes",
         saveTxBtn: "Save Entry",
         ledgerEntries: "Financial Ledger",
@@ -547,10 +547,10 @@ optCredit: "Credit / Due",
         optPaid: "مدفوع",
         txUsdLabel: "المبلغ (USD)",
         txIqdLabel: "المبلغ (IQD)",
-optCashUsd: "نقد (دولار أمريكي)",
-optCashIqd: "نقد (دينار عراقي)",
-optTransfer: "تحويل مصرفي (FIB / FastPay)",
-optCredit: "آجل / ذمة",
+        optCashUsd: "نقد (دولار أمريكي)",
+        optCashIqd: "نقد (دينار عراقي)",
+        optTransfer: "تحويل مصرفي (FIB / FastPay)",
+        optCredit: "آجل / ذمة",
         txNotesPh: "القطع / التفاصيل / ملاحظات",
         saveTxBtn: "حفظ القيد",
         ledgerEntries: "السجل المالي",
@@ -627,9 +627,9 @@ optCredit: "آجل / ذمة",
         txUsdLabel: "بڕ (USD)",
         txIqdLabel: "بڕ (IQD)",
         optCashUsd: "کاش (دۆلار)",
-optCashIqd: "کاش (دینار)",
-optTransfer: "حەواڵە (FIB / FastPay)",
-optCredit: "قەرز / ماوە",
+        optCashIqd: "کاش (دینار)",
+        optTransfer: "حەواڵە (FIB / FastPay)",
+        optCredit: "قەرز / ماوە",
         txNotesPh: "پارچەکان / وردەکاری / تێبینی",
         saveTxBtn: "پاشەکەوتکردنی تۆمار",
         ledgerEntries: "تۆماری دارایی",
@@ -706,9 +706,9 @@ optCredit: "قەرز / ماوە",
         txUsdLabel: "Tutar (USD)",
         txIqdLabel: "Tutar (IQD)",
         optCashUsd: "Nakit (USD)",
-optCashIqd: "Nakit (IQD)",
-optTransfer: "Havale / Transfer (FIB / FastPay)",
-optCredit: "Vadeli / Borç",
+        optCashIqd: "Nakit (IQD)",
+        optTransfer: "Havale / Transfer (FIB / FastPay)",
+        optCredit: "Vadeli / Borç",
         txNotesPh: "Parçalar / Kalemler / Notlar",
         saveTxBtn: "Kaydı Sakla",
         ledgerEntries: "Mali Defter",
@@ -785,9 +785,9 @@ optCredit: "Vadeli / Borç",
         txUsdLabel: "Betrag (USD)",
         txIqdLabel: "Betrag (IQD)",
         optCashUsd: "Bar (USD)",
-optCashIqd: "Bar (IQD)",
-optTransfer: "Überweisung (FIB / FastPay)",
-optCredit: "Auf Rechnung / Offen",
+        optCashIqd: "Bar (IQD)",
+        optTransfer: "Überweisung (FIB / FastPay)",
+        optCredit: "Auf Rechnung / Offen",
         txNotesPh: "Teile / Positionen / Notizen",
         saveTxBtn: "Eintrag speichern",
         ledgerEntries: "Finanzjournal",
@@ -882,10 +882,10 @@ optCredit: "Auf Rechnung / Offen",
       setText("t_optPaid", pack.optPaid);
       setText("t_txUsdLabel", pack.txUsdLabel);
       setText("t_txIqdLabel", pack.txIqdLabel);
-     setText("t_optCashUsd", pack.optCashUsd);
-setText("t_optCashIqd", pack.optCashIqd);
-setText("t_optTransfer", pack.optTransfer);
-setText("t_optCredit", pack.optCredit);
+      setText("t_optCashUsd", pack.optCashUsd);
+      setText("t_optCashIqd", pack.optCashIqd);
+      setText("t_optTransfer", pack.optTransfer);
+      setText("t_optCredit", pack.optCredit);
       setPlaceholder("txNotes", pack.txNotesPh);
       setText("t_saveTxBtn", pack.saveTxBtn);
       setText("t_ledgerEntries", pack.ledgerEntries);
@@ -943,6 +943,19 @@ setText("t_optCredit", pack.optCredit);
 
     function formatIqd(n) {
       return Math.round(Number(n || 0)).toLocaleString("en-US") + " IQD";
+    }
+
+    function formatIqdNumber(n) {
+      return Math.round(Number(n || 0)).toLocaleString("en-US");
+    }
+
+    function formatDateDMY(dateVal) {
+      const d = dateVal ? new Date(dateVal) : new Date();
+      if (Number.isNaN(d.getTime())) return String(dateVal || "");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
     }
 
     function syncUsdToIqd() {
@@ -1170,14 +1183,15 @@ setText("t_optCredit", pack.optCredit);
             <td class="py-2 pr-2 text-slate-200">${escapeHtml(tx.status)}</td>
             <td class="py-2 text-right space-x-1">
               <button onclick="selectInvoiceForPreview('${tx.id}')" class="rounded bg-amber-500/20 px-2 py-1 text-amber-300 hover:bg-amber-500/30">Preview</button>
-             <button type="button" onclick="openEditTransaction('${tx.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
-                  ${tx.entry_type === "payment" ? `<button onclick="deletePayment('${tx.id}', '${tx.customer_id || ""}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>` : ``}
+              <button type="button" onclick="openEditTransaction('${tx.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
+              ${tx.entry_type === "payment" ? `<button onclick="deletePayment('${tx.id}', '${tx.customer_id || ""}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>` : ``}
             </td>
           </tr>
         `;
       }).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">No ledger entries yet</td></tr>`;
     }
-        function ensureHtml2Canvas() {
+
+    function ensureHtml2Canvas() {
       return new Promise((resolve) => {
         if (typeof window.html2canvas === "function") return resolve(true);
         const existing = document.querySelector('script[data-auto-html2canvas="1"]');
@@ -1235,7 +1249,7 @@ setText("t_optCredit", pack.optCredit);
       body.innerHTML = entries.map(tx => `
         <tr>
           <td class="py-2 pr-2 font-mono font-semibold text-amber-700">${escapeHtml(tx.invoice_no)}</td>
-          <td class="py-2 pr-2 text-slate-700">${new Date(tx.created_at).toLocaleDateString()}</td>
+          <td class="py-2 pr-2 text-slate-700">${escapeHtml(formatDateDMY(tx.created_at))}</td>
           <td class="py-2 pr-2 capitalize text-slate-800">${escapeHtml(tx.entry_type)}</td>
           <td class="py-2 pr-2 font-semibold text-slate-900">${formatUsd(tx.amount_usd)} / ${formatIqd(tx.amount_iqd)}</td>
           <td class="py-2 pr-2 text-slate-700">${escapeHtml(tx.status)}</td>
@@ -1265,69 +1279,153 @@ setText("t_optCredit", pack.optCredit);
       if (customerId) openCustomerProfile(customerId);
     }
 
+    function buildStatementHeaderHtml(todayStr) {
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
+          <img src="IMG_9568.jpeg" alt="Ahmed Actros Logo" style="height:46px;width:46px;border-radius:6px;border:1px solid #cbd5e1;object-fit:cover;flex-shrink:0;" />
+          <div style="text-align:center;flex:1;line-height:1.35;">
+            <div style="font-size:15px;font-weight:800;letter-spacing:0.4px;color:#0f172a;">AHMED ACTROS | أحمد أكتروس</div>
+            <div style="font-size:10.5px;color:#334155;">North Industrial Area (In Safeen), Erbil 44001 IRQ</div>
+            <div style="font-size:10.5px;color:#334155;">+964 750 461 8256 • TikTok: @actros.erbil</div>
+          </div>
+          <div style="width:46px;flex-shrink:0;"></div>
+        </div>
+      `;
+    }
+
+    function buildStatementMetaAndTotalHtml(customer, todayStr, rowsHtml, totalBilledIqd, includeMeta) {
+      const metaBlock = includeMeta ? `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;color:#0f172a;font-weight:700;">
+          <div>
+            <div style="font-size:10px;letter-spacing:0.4px;color:#475569;">TO:</div>
+            <div style="font-size:13px;margin-top:2px;">${escapeHtml(customer.full_name || "Customer")}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:13px;letter-spacing:0.4px;">STATEMENT</div>
+            <div style="font-size:10.5px;margin-top:2px;color:#1e293b;">DATE: ${escapeHtml(todayStr)}</div>
+          </div>
+        </div>
+      ` : "";
+
+      const totalBlock = totalBilledIqd !== null && totalBilledIqd !== undefined ? `
+        <div style="display:flex;justify-content:flex-end;margin-top:8px;">
+          <table style="border-collapse:collapse;font-size:11.5px;font-weight:800;color:#0f172a;">
+            <tr>
+              <td style="padding:6px 12px;text-align:right;letter-spacing:0.3px;">TOTAL BILLED:</td>
+              <td style="border:1px solid #94a3b8;background:#f8fafc;padding:6px 12px;text-align:right;min-width:115px;">${escapeHtml(formatIqdNumber(totalBilledIqd))}</td>
+            </tr>
+          </table>
+        </div>
+      ` : "";
+
+      return `
+        <div class="stmt-page" style="width:746px;background:#ffffff;color:#0f172a;padding:22px 24px;font-family:Arial,sans-serif;box-sizing:border-box;">
+          ${buildStatementHeaderHtml(todayStr)}
+          ${metaBlock}
+          <table style="width:100%;border-collapse:collapse;font-size:10.5px;color:#0f172a;">
+            <thead>
+              <tr style="background:#e2e8f0;font-weight:700;">
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:14%;">DATE</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:14%;">TYPE</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:54%;">DESCRIPTION / MEMO</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:18%;">AMOUNT (IQD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+          ${totalBlock}
+        </div>
+      `;
+    }
+
     async function downloadCustomerStatementPdf(customerId) {
       const cust = state.customers.find(c => c.id === customerId);
-      const sheet = document.getElementById("customerStatementSheet");
       const JsPDF = window.jspdf?.jsPDF || window.jsPDF;
-      if (!cust || !sheet || !JsPDF) return;
+      if (!cust || !JsPDF) return;
 
-      const entries = state.transactions.filter(t => t.customer_id === customerId);
-      let billedUsd = 0, billedIqd = 0, paidUsd = 0, paidIqd = 0;
-      for (const tx of entries) {
-        if (tx.entry_type === "invoice") {
-          billedUsd += Number(tx.amount_usd || 0);
-          billedIqd += Number(tx.amount_iqd || 0);
-        } else if (tx.entry_type === "payment") {
-          paidUsd += Number(tx.amount_usd || 0);
-          paidIqd += Number(tx.amount_iqd || 0);
-        }
-      }
-      const dueUsd = Math.max(0, billedUsd - paidUsd);
-      const dueIqd = Math.max(0, billedIqd - paidIqd);
+      const entries = state.transactions
+        .filter(t => t.customer_id === customerId)
+        .slice()
+        .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+
+      const todayStr = formatDateDMY(new Date());
+      const totalBilledIqd = entries
+        .filter(tx => tx.entry_type !== "payment")
+        .reduce((sum, tx) => sum + Number(tx.amount_iqd || 0), 0);
+
+      const formattedRows = entries.map(tx => {
+        const typeText = tx.entry_type === "payment" ? "Payment" : "Invoice";
+        const memoText = tx.notes || tx.payment_method || (tx.invoice_no ? `BL NUMBER: ${tx.invoice_no}` : "");
+        const amountText = formatIqdNumber(tx.amount_iqd);
+        const dateText = formatDateDMY(tx.created_at);
+        return `
+          <tr>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;">${escapeHtml(dateText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;">${escapeHtml(typeText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;word-break:break-word;">${escapeHtml(memoText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;white-space:nowrap;">${escapeHtml(amountText)}</td>
+          </tr>
+        `;
+      });
 
       const hasCanvas = await ensureHtml2Canvas();
       if (hasCanvas) {
-        const wrapper = document.createElement("div");
-        wrapper.style.position = "fixed";
-        wrapper.style.left = "-9999px";
-        wrapper.style.top = "0";
-        wrapper.style.width = "794px";
-        wrapper.style.background = "#ffffff";
-        wrapper.style.color = "#0f172a";
-        wrapper.style.padding = "24px";
-        wrapper.setAttribute("lang", document.documentElement.lang || "en");
-        wrapper.setAttribute("dir", document.documentElement.dir || "ltr");
+        const container = document.createElement("div");
+        container.style.position = "fixed";
+        container.style.left = "-9999px";
+        container.style.top = "0";
+        container.style.background = "#ffffff";
+        container.setAttribute("lang", document.documentElement.lang || "en");
+        container.setAttribute("dir", "ltr");
 
-        const header = document.createElement("div");
-        header.style.marginBottom = "14px";
-        header.style.borderBottom = "1px solid #cbd5e1";
-        header.style.paddingBottom = "10px";
-        header.innerHTML = `
-          <h2 style="margin:0;font-size:18px;font-weight:800;color:#0f172a;">Ahmed Actros | أحمد أكتروس — Customer Statement</h2>
-          <p style="margin:6px 0 0;font-size:14px;font-weight:700;color:#0f172a;">${escapeHtml(cust.full_name)}</p>
-          <p style="margin:2px 0 0;font-size:11px;color:#475569;">${escapeHtml([cust.phone, cust.city_region, cust.truck_notes].filter(Boolean).join(" • "))}</p>
-          <p style="margin:6px 0 0;font-size:11px;font-weight:600;color:#0f172a;">USD: Billed ${formatUsd(billedUsd)} | Paid ${formatUsd(paidUsd)} | Due ${formatUsd(dueUsd)}</p>
-          <p style="margin:2px 0 0;font-size:11px;font-weight:600;color:#334155;">IQD: Billed ${formatIqd(billedIqd)} | Paid ${formatIqd(paidIqd)} | Due ${formatIqd(dueIqd)}</p>
-        `;
+        const firstPageChunk = formattedRows.slice(0, 22).join("") ||
+          `<tr><td colspan="4" style="border:1px solid #cbd5e1;padding:10px;text-align:center;">No transactions</td></tr>`;
+        const remainingRows = formattedRows.slice(22);
 
-        const clone = sheet.cloneNode(true);
-        wrapper.appendChild(header);
-        wrapper.appendChild(clone);
-        document.body.appendChild(wrapper);
+        const pageChunks = [];
+        if (remainingRows.length === 0) {
+          pageChunks.push(buildStatementMetaAndTotalHtml(cust, todayStr, firstPageChunk, totalBilledIqd, true));
+        } else {
+          pageChunks.push(buildStatementMetaAndTotalHtml(cust, todayStr, firstPageChunk, null, true));
+          const perPage = 26;
+          for (let i = 0; i < remainingRows.length; i += perPage) {
+            const slice = remainingRows.slice(i, i + perPage).join("");
+            const isLast = i + perPage >= remainingRows.length;
+            pageChunks.push(buildStatementMetaAndTotalHtml(cust, todayStr, slice, isLast ? totalBilledIqd : null, false));
+          }
+        }
+
+        container.innerHTML = pageChunks.join("");
+        document.body.appendChild(container);
 
         try {
-          const canvas = await window.html2canvas(wrapper, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-          const imgData = canvas.toDataURL("image/png");
+          const pages = Array.from(container.querySelectorAll(".stmt-page"));
           const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
           const pageWidth = doc.internal.pageSize.getWidth();
-          const usableWidth = pageWidth - 20;
-          const imgHeight = (canvas.height * usableWidth) / canvas.width;
-          doc.addImage(imgData, "PNG", 10, 10, usableWidth, Math.min(imgHeight, doc.internal.pageSize.getHeight() - 20));
+          const pageHeight = doc.internal.pageSize.getHeight();
+          const margin = 8;
+          const usableWidth = pageWidth - margin * 2;
+          const usableHeight = pageHeight - margin * 2;
+
+          for (let idx = 0; idx < pages.length; idx++) {
+            if (idx > 0) doc.addPage();
+            const canvas = await window.html2canvas(pages[idx], {
+              scale: 2,
+              useCORS: true,
+              backgroundColor: "#ffffff"
+            });
+            const imgData = canvas.toDataURL("image/png");
+            const imgHeight = (canvas.height * usableWidth) / canvas.width;
+            doc.addImage(imgData, "PNG", margin, margin, usableWidth, Math.min(imgHeight, usableHeight));
+          }
+
           const safeName = (cust.full_name || "customer").replace(/[^a-z0-9-_]+/gi, "_");
-          doc.save(`Statement_${safeName}.pdf`);
+          doc.save(`${safeName}_Statement.pdf`);
           return;
         } finally {
-          wrapper.remove();
+          container.remove();
         }
       }
 
@@ -1337,90 +1435,89 @@ setText("t_optCredit", pack.optCredit);
       doc.text(`Statement - ${cust.full_name}`, 14, 20);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
-      doc.text(`USD Due: ${formatUsd(dueUsd)} | IQD Due: ${formatIqd(dueIqd)}`, 14, 28);
-      doc.save(`Statement_${(cust.full_name || "customer").replace(/[^a-z0-9-_]+/gi, "_")}.pdf`);
+      doc.text(`Date: ${todayStr} | Total Billed: ${formatIqd(totalBilledIqd)}`, 14, 28);
+      doc.save(`${(cust.full_name || "customer").replace(/[^a-z0-9-_]+/gi, "_")}_Statement.pdf`);
     }
 
-
     function downloadInvoicePdf() {
-  const invNo = document.getElementById("invPreviewNo")?.textContent?.trim() || "INV-2026-0001";
-  const invDate = document.getElementById("invPreviewDate")?.textContent?.trim() || "";
-  const invType = document.getElementById("invPreviewType")?.textContent?.trim() || "";
-  const custName = document.getElementById("invPreviewCustomer")?.textContent?.trim() || "";
-  const custPhone = document.getElementById("invPreviewPhone")?.textContent?.trim() || "";
-  const usdTotal = document.getElementById("invPreviewUsd")?.textContent?.trim() || "$0.00";
-  const iqdTotal = document.getElementById("invPreviewIqd")?.textContent?.trim() || "0 IQD";
-  const notes = document.getElementById("invPreviewNotes")?.textContent?.trim() || "-";
+      const invNo = document.getElementById("invPreviewNo")?.textContent?.trim() || "INV-2026-0001";
+      const invDate = document.getElementById("invPreviewDate")?.textContent?.trim() || "";
+      const invType = document.getElementById("invPreviewStatus")?.textContent?.trim() || "";
+      const custName = document.getElementById("invPreviewCustomer")?.textContent?.trim() || "";
+      const custPhone = document.getElementById("invPreviewPhone")?.textContent?.trim() || "";
+      const usdTotal = document.getElementById("invPreviewUsd")?.textContent?.trim() || "$0.00";
+      const iqdTotal = document.getElementById("invPreviewIqd")?.textContent?.trim() || "0 IQD";
+      const notes = document.getElementById("invPreviewNotes")?.textContent?.trim() || "-";
 
-  const JsPDF = window.jspdf?.jsPDF || window.jsPDF;
-  if (!JsPDF) {
-    window.print();
-    return;
-  }
+      const JsPDF = window.jspdf?.jsPDF || window.jsPDF;
+      if (!JsPDF) {
+        window.print();
+        return;
+      }
 
-  const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      const doc = new JsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
 
-  doc.setFillColor(15, 23, 42);
-  doc.rect(14, 14, 182, 30, "F");
-  doc.setTextColor(245, 158, 11);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(16);
-  doc.text("AHMED ACTROS AUTO PARTS", 20, 26);
+      doc.setFillColor(15, 23, 42);
+      doc.rect(14, 14, 182, 30, "F");
+      doc.setTextColor(245, 158, 11);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text("AHMED ACTROS AUTO PARTS", 20, 26);
 
-  doc.setTextColor(226, 232, 240);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  doc.text("North Industrial Area (In Safeen), Erbil 44001, Iraq", 20, 33);
-  doc.text("Phone / WhatsApp: +964 750 461 8256  |  Hours: Sat-Thu 07:00-19:00", 20, 39);
+      doc.setTextColor(226, 232, 240);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text("North Industrial Area (In Safeen), Erbil 44001, Iraq", 20, 33);
+      doc.text("Phone / WhatsApp: +964 750 461 8256  |  Hours: Sat-Thu 07:00-19:00", 20, 39);
 
-  doc.setTextColor(15, 23, 42);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(13);
-  doc.text(invNo, 14, 56);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(71, 85, 105);
-  doc.text(`Date: ${invDate}   |   ${invType}`, 14, 62);
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.text(invNo, 14, 56);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Date: ${invDate}   |   ${invType}`, 14, 62);
 
-  doc.setDrawColor(203, 213, 225);
-  doc.roundedRect(14, 69, 182, 24, 2, 2);
-  doc.setFontSize(8.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text("BILLED TO", 19, 76);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(15, 23, 42);
-  doc.text(custName, 19, 83);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
-  doc.setTextColor(71, 85, 105);
-  doc.text(custPhone, 19, 89);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(14, 69, 182, 24, 2, 2);
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text("BILLED TO", 19, 76);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text(custName, 19, 83);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(custPhone, 19, 89);
 
-  doc.setFillColor(248, 250, 252);
-  doc.roundedRect(14, 99, 182, 26, 2, 2, "FD");
-  doc.setFontSize(8.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text("TOTAL AMOUNT", 19, 106);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.setTextColor(15, 23, 42);
-  doc.text(usdTotal, 19, 114);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
-  doc.setTextColor(71, 85, 105);
-  doc.text(iqdTotal, 19, 121);
+      doc.setFillColor(248, 250, 252);
+      doc.roundedRect(14, 99, 182, 26, 2, 2, "FD");
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text("TOTAL AMOUNT", 19, 106);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(15, 23, 42);
+      doc.text(usdTotal, 19, 114);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(iqdTotal, 19, 121);
 
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.5);
-  doc.setTextColor(15, 23, 42);
-  doc.text("Details / Parts / Notes:", 14, 136);
-  doc.setFont("helvetica", "normal");
-  doc.setTextColor(51, 65, 85);
-  const wrappedNotes = doc.splitTextToSize(notes, 180);
-  doc.text(wrappedNotes, 14, 143);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text("Details / Parts / Notes:", 14, 136);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(51, 65, 85);
+      const wrappedNotes = doc.splitTextToSize(notes, 180);
+      doc.text(wrappedNotes, 14, 143);
 
-  doc.save(`${invNo}.pdf`);
-}
+      doc.save(`${invNo}.pdf`);
+    }
 
     async function addPart(e) {
       e.preventDefault();
@@ -1491,10 +1588,22 @@ setText("t_optCredit", pack.optCredit);
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
     function openEditTransaction(txId) {
       const tx = state.transactions.find(t => t.id === txId);
       const modal = document.getElementById("editTxModal");
+      const custSelect = document.getElementById("editTxCustomerSelect");
       if (!tx || !modal) return;
+
+      if (custSelect) {
+        const customers = Array.isArray(state.customers) ? state.customers : [];
+        custSelect.innerHTML =
+          `<option value="">Walk-in / General</option>` +
+          customers
+            .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.full_name || "Unnamed Customer")}</option>`)
+            .join("");
+        custSelect.value = tx.customer_id || "";
+      }
 
       document.getElementById("editTxId").value = tx.id;
       document.getElementById("editTxCustomerId").value = tx.customer_id || "";
@@ -1522,7 +1631,8 @@ setText("t_optCredit", pack.optCredit);
       if (!db) return;
 
       const txId = document.getElementById("editTxId").value;
-      const customerId = document.getElementById("editTxCustomerId").value;
+      const selectEl = document.getElementById("editTxCustomerSelect");
+      const customerId = selectEl ? (selectEl.value || null) : (document.getElementById("editTxCustomerId").value || null);
       const amountUsd = Number(document.getElementById("editTxUsd").value || 0);
       const amountIqd = Math.round(Number(document.getElementById("editTxIqd").value || 0));
       const status = document.getElementById("editTxStatus").value;
@@ -1532,6 +1642,7 @@ setText("t_optCredit", pack.optCredit);
       const { error } = await db
         .from("transactions")
         .update({
+          customer_id: customerId,
           amount_usd: amountUsd,
           amount_iqd: amountIqd,
           status,
@@ -1563,6 +1674,7 @@ setText("t_optCredit", pack.optCredit);
       }
     })();
   </script>
+
   <div id="editTxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
     <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-xl">
       <div class="mb-3 flex items-center justify-between">
@@ -1573,6 +1685,13 @@ setText("t_optCredit", pack.optCredit);
       <form id="editTxForm" onsubmit="saveEditedTransaction(event)" class="space-y-3">
         <input type="hidden" id="editTxId" />
         <input type="hidden" id="editTxCustomerId" />
+
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Customer</label>
+          <select id="editTxCustomerSelect" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+            <option value="">Walk-in / General</option>
+          </select>
+        </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
