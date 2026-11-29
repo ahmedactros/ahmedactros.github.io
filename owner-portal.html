@@ -35,13 +35,16 @@
     @media print {
       @page {
         size: A4 portrait;
-        margin: 12mm;
+        margin: 0;
       }
       html, body {
         background: #ffffff !important;
         color: #0f172a !important;
         margin: 0 !important;
         padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
       }
       body > *:not(#printSheetContainer) {
         display: none !important;
@@ -49,10 +52,28 @@
       #printSheetContainer {
         display: block !important;
         width: 100% !important;
-        padding: 0 !important;
+        padding: 10mm !important;
+        margin: 0 !important;
         box-sizing: border-box !important;
         background: #ffffff !important;
         color: #0f172a !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      #printSheetContainer > div {
+        padding: 0 !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      #printSheetContainer table {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      #printSheetContainer tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
       }
       .no-print {
         display: none !important;
@@ -1299,17 +1320,17 @@
 
     function buildInvoiceDesignHeaderKu(badgeText) {
       return `
-        <div style="background:#0f172a;color:#f8fafc;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <img src="IMG_9568.jpeg" alt="Ahmed Actros Logo" style="width:54px;height:54px;border-radius:8px;border:1px solid #f59e0b;object-fit:cover;background:#020617;flex-shrink:0;" />
-            <div style="text-align:right;line-height:1.4;">
-              <div style="font-size:15px;font-weight:800;color:#fbbf24;">AHMED ACTROS | أحمد أكتروس</div>
-              <div style="font-size:11px;color:#e2e8f0;">North Industrial Area (In Safeen), Erbil 44001 IRQ</div>
-              <div style="font-size:11px;color:#cbd5e1;">تەلەفۆن / وەتساپ: +964 750 461 8256 • TikTok: @actros.erbil</div>
+        <div style="background:#0f172a;color:#f8fafc;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="IMG_9568.jpeg" alt="Ahmed Actros Logo" style="width:46px;height:46px;border-radius:8px;border:1px solid #f59e0b;object-fit:cover;background:#020617;flex-shrink:0;" />
+            <div style="text-align:right;line-height:1.35;">
+              <div style="font-size:14px;font-weight:800;color:#fbbf24;">AHMED ACTROS | أحمد أكتروس</div>
+              <div style="font-size:10.5px;color:#e2e8f0;">North Industrial Area (In Safeen), Erbil 44001 IRQ</div>
+              <div style="font-size:10.5px;color:#cbd5e1;">تەلەفۆن / وەتساپ: +964 750 461 8256 • TikTok: @actros.erbil</div>
               <div style="font-size:10px;color:#94a3b8;">کاتەکانی کارکردن: شەممە–پێنجشەممە 07:00–19:00</div>
             </div>
           </div>
-          <div style="background:#f59e0b;color:#0f172a;font-weight:800;font-size:11px;padding:5px 10px;border-radius:6px;white-space:nowrap;">
+          <div style="background:#f59e0b;color:#0f172a;font-weight:800;font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;">
             ${escapeHtml(badgeText)}
           </div>
         </div>
@@ -1352,41 +1373,41 @@
         const dateText = formatDateDMY(tx.created_at);
         return `
           <tr>
-            <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;white-space:nowrap;">${escapeHtml(dateText)}</td>
-            <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:center;white-space:nowrap;font-weight:700;">${escapeHtml(typeKu)}</td>
-            <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:right;">${escapeHtml(memoText)}</td>
-            <td style="border:1px solid #cbd5e1;padding:7px 10px;text-align:left;white-space:nowrap;font-weight:700;">${escapeHtml(amountIqdText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;">${escapeHtml(dateText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;font-weight:700;">${escapeHtml(typeKu)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;">${escapeHtml(memoText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:left;white-space:nowrap;font-weight:700;">${escapeHtml(amountIqdText)}</td>
           </tr>
         `;
       }).join("") || `
         <tr>
-          <td colspan="4" style="border:1px solid #cbd5e1;padding:12px;text-align:center;color:#64748b;">هیچ تۆمارێک بۆ ئەم کڕیارە نییە</td>
+          <td colspan="4" style="border:1px solid #cbd5e1;padding:10px;text-align:center;color:#64748b;">هیچ تۆمارێک بۆ ئەم کڕیارە نییە</td>
         </tr>
       `;
 
       const statementHtml = `
-        <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:18px;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
+        <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
           ${buildInvoiceDesignHeaderKu("کۆنووسی هەژمار")}
 
-          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:12px 14px;">
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:9px 12px;">
             <div style="text-align:right;">
-              <div style="font-size:11px;font-weight:700;color:#64748b;">بۆ کڕیار:</div>
-              <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">${escapeHtml(cust.full_name || "کڕیار")}</div>
-              <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml([cust.phone, cust.city_region, cust.truck_notes].filter(Boolean).join(" • "))}</div>
+              <div style="font-size:10.5px;font-weight:700;color:#64748b;">بۆ کڕیار:</div>
+              <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:1px;">${escapeHtml(cust.full_name || "کڕیار")}</div>
+              <div style="font-size:10.5px;color:#475569;margin-top:1px;">${escapeHtml([cust.phone, cust.city_region, cust.truck_notes].filter(Boolean).join(" • "))}</div>
             </div>
             <div style="text-align:left;">
-              <div style="font-size:13px;font-weight:800;color:#0f172a;">کۆنووسی هەژمار</div>
-              <div style="font-size:11px;font-weight:700;color:#475569;margin-top:3px;">بەروار: ${escapeHtml(todayStr)}</div>
+              <div style="font-size:12.5px;font-weight:800;color:#0f172a;">کۆنووسی هەژمار</div>
+              <div style="font-size:10.5px;font-weight:700;color:#475569;margin-top:2px;">بەروار: ${escapeHtml(todayStr)}</div>
             </div>
           </div>
 
-          <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:12px;color:#0f172a;">
+          <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px;color:#0f172a;">
             <thead>
               <tr style="background:#e2e8f0;color:#0f172a;font-weight:800;">
-                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:center;width:15%;">بەروار</th>
-                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:center;width:15%;">جۆر</th>
-                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:right;width:50%;">وردەکاری / تێبینی</th>
-                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:left;width:20%;">بڕ (IQD)</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:15%;">بەروار</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:15%;">جۆر</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:50%;">وردەکاری / تێبینی</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:20%;">بڕ (IQD)</th>
               </tr>
             </thead>
             <tbody>
@@ -1394,30 +1415,30 @@
             </tbody>
           </table>
 
-          <div style="margin-top:12px;display:flex;justify-content:flex-start;">
-            <table style="border-collapse:collapse;font-size:12px;font-weight:800;color:#0f172a;">
+          <div style="margin-top:10px;display:flex;justify-content:flex-start;">
+            <table style="border-collapse:collapse;font-size:11.5px;font-weight:800;color:#0f172a;">
               <thead>
                 <tr style="background:#e2e8f0;">
-                  <th style="border:1px solid #94a3b8;padding:6px 12px;text-align:right;">پوختە</th>
-                  <th style="border:1px solid #94a3b8;padding:6px 12px;text-align:left;">IQD</th>
-                  <th style="border:1px solid #94a3b8;padding:6px 12px;text-align:left;">USD</th>
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:right;">پوختە</th>
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:left;">IQD</th>
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:left;">USD</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:7px 12px;text-align:right;">کۆی گشتی (بڕ):</td>
-                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalBilledIqd))}</td>
-                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalBilledUsd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:right;">کۆی گشتی (بڕ):</td>
+                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalBilledIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalBilledUsd))}</td>
                 </tr>
                 <tr>
-                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:7px 12px;text-align:right;">بڕی دراو:</td>
-                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalPaidIqd))}</td>
-                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalPaidUsd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:right;">بڕی دراو:</td>
+                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalPaidIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalPaidUsd))}</td>
                 </tr>
                 <tr>
-                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:7px 12px;text-align:right;">بڕی ماوە:</td>
-                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalRemainingIqd))}</td>
-                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:7px 12px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalRemainingUsd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:right;">بڕی ماوە:</td>
+                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalRemainingIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalRemainingUsd))}</td>
                 </tr>
               </tbody>
             </table>
@@ -1439,46 +1460,46 @@
       const notes = document.getElementById("invPreviewNotes")?.textContent?.trim() || "—";
 
       const invoicePrintHtml = `
-        <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:18px;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
+        <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
           ${buildInvoiceDesignHeaderKu("پسوولەی فەرمی")}
 
-          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:10px;">
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;">
             <div style="text-align:right;">
-              <div style="font-size:14px;font-weight:800;color:#0f172a;">${escapeHtml(invNo)}</div>
-              <div style="font-size:11px;color:#475569;margin-top:2px;">بەروار: ${escapeHtml(invDate)}</div>
+              <div style="font-size:13.5px;font-weight:800;color:#0f172a;">${escapeHtml(invNo)}</div>
+              <div style="font-size:10.5px;color:#475569;margin-top:2px;">بەروار: ${escapeHtml(invDate)}</div>
             </div>
-            <div style="background:#fef3c7;color:#78350f;font-size:11px;font-weight:800;padding:5px 10px;border-radius:6px;">
+            <div style="background:#fef3c7;color:#78350f;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:6px;">
               ${escapeHtml(invStatus)}
             </div>
           </div>
 
-          <table style="width:100%;border-collapse:collapse;margin-top:14px;font-size:12px;color:#0f172a;">
+          <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px;color:#0f172a;">
             <thead>
               <tr style="background:#e2e8f0;font-weight:800;">
-                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:right;width:45%;">بۆ کڕیار</th>
-                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:right;width:35%;">کۆی گشتی (USD)</th>
-                <th style="border:1px solid #94a3b8;padding:8px 10px;text-align:left;width:20%;">کۆی گشتی (IQD)</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:45%;">بۆ کڕیار</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:35%;">کۆی گشتی (USD)</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:20%;">کۆی گشتی (IQD)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style="border:1px solid #cbd5e1;padding:10px;vertical-align:top;">
-                  <div style="font-weight:800;font-size:13px;">${escapeHtml(custName)}</div>
-                  <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(custPhone)}</div>
+                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;">
+                  <div style="font-weight:800;font-size:12.5px;">${escapeHtml(custName)}</div>
+                  <div style="font-size:10.5px;color:#475569;margin-top:2px;">${escapeHtml(custPhone)}</div>
                 </td>
-                <td style="border:1px solid #cbd5e1;padding:10px;vertical-align:top;font-weight:800;font-size:13px;">
+                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;font-weight:800;font-size:12.5px;">
                   ${escapeHtml(usdTotal)}
                 </td>
-                <td style="border:1px solid #cbd5e1;padding:10px;vertical-align:top;text-align:left;font-weight:800;font-size:13px;">
+                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;text-align:left;font-weight:800;font-size:12.5px;">
                   ${escapeHtml(iqdTotal)}
                 </td>
               </tr>
             </tbody>
           </table>
 
-          <div style="margin-top:14px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:10px 12px;">
-            <div style="font-size:11px;font-weight:800;color:#334155;">وردەکاری / پارچەکان / تێبینی:</div>
-            <div style="font-size:12px;color:#0f172a;margin-top:4px;white-space:pre-line;">${escapeHtml(notes)}</div>
+          <div style="margin-top:10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:8px 10px;">
+            <div style="font-size:10.5px;font-weight:800;color:#334155;">وردەکاری / پارچەکان / تێبینی:</div>
+            <div style="font-size:11.5px;color:#0f172a;margin-top:3px;white-space:pre-line;">${escapeHtml(notes)}</div>
           </div>
         </div>
       `;
