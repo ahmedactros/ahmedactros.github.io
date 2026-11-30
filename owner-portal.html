@@ -229,7 +229,7 @@
             <button id="shareStatementBtn" type="button" class="rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-emerald-400">
               هاوبەشیکردنی کۆنووس
             </button>
-            <button type="button" onclick="document.getElementById('customerProfilePanel').classList.add('hidden')" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300">
+            <button id="closeProfileBtn" type="button" onclick="document.getElementById('customerProfilePanel').classList.add('hidden')" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-300">
               داخستن
             </button>
           </div>
@@ -240,12 +240,12 @@
             <table class="w-full text-left text-xs">
               <thead class="border-b border-slate-300 text-slate-600">
                 <tr>
-                  <th class="py-2 pr-2">ژمارە / پسوولە</th>
-                  <th class="py-2 pr-2">بەروار</th>
-                  <th class="py-2 pr-2">جۆر</th>
-                  <th class="py-2 pr-2">بڕ</th>
-                  <th class="py-2 pr-2">دۆخ</th>
-                  <th class="py-2 text-right">سڕینەوە</th>
+                  <th id="t_profThInv" class="py-2 pr-2">ژمارە / پسوولە</th>
+                  <th id="t_profThDate" class="py-2 pr-2">بەروار</th>
+                  <th id="t_profThType" class="py-2 pr-2">جۆر</th>
+                  <th id="t_profThAmt" class="py-2 pr-2">بڕ</th>
+                  <th id="t_profThStatus" class="py-2 pr-2">دۆخ</th>
+                  <th id="t_profThDel" class="py-2 text-right">سڕینەوە</th>
                 </tr>
               </thead>
               <tbody id="profTxBody" class="divide-y divide-slate-200"></tbody>
@@ -352,7 +352,7 @@
                     </div>
                   </div>
                   <div class="text-left sm:text-right">
-                    <span class="inline-block rounded bg-amber-400 px-2.5 py-1 text-xs font-extrabold text-slate-950">پسوولە / INVOICE</span>
+                    <span id="t_invPreviewBadge" class="inline-block rounded bg-amber-400 px-2.5 py-1 text-xs font-extrabold text-slate-950">پسوولە / INVOICE</span>
                   </div>
                 </div>
               </div>
@@ -453,8 +453,8 @@
     </section>
   </main>
 
-  <!-- Dedicated Print / Kurdish PDF Container -->
-  <div id="printSheetContainer" dir="rtl" lang="ku"></div>
+  <!-- Dedicated Print / PDF Container -->
+  <div id="printSheetContainer"></div>
 
   <script>
     const SUPABASE_URL = "https://wwvjifvkgnodabeqrvne.supabase.co";
@@ -469,7 +469,9 @@
       customers: [],
       transactions: [],
       parts: [],
-      fxRate: Number(localStorage.getItem("actros_fx_iqd") || 1310)
+      fxRate: Number(localStorage.getItem("actros_fx_iqd") || 1310),
+      activeProfileCustomerId: null,
+      activePreviewTxId: null
     };
 
     const I18N = {
@@ -501,6 +503,15 @@
         thCustRegion: "ناوچە",
         thCustNotes: "تێبینی بارهەڵگر",
         thCustAction: "کردار",
+        downloadStatementBtn: "هەناردنی کۆنووسی هەژمار (PDF)",
+        shareStatementBtn: "هاوبەشیکردنی کۆنووس",
+        closeProfileBtn: "داخستن",
+        profThInv: "ژمارە / پسوولە",
+        profThDate: "بەروار",
+        profThType: "جۆر",
+        profThAmt: "بڕ",
+        profThStatus: "دۆخ",
+        profThDel: "سڕینەوە",
         newTx: "پسوولە یان پارەدانی نوێ",
         invNoLabel: "ژمارەی پسوولە / سەرچاوە",
         txCustLabel: "کڕیار",
@@ -527,9 +538,11 @@
         thTxStatus: "دۆخ",
         thTxActions: "کردارەکان",
         pdfPreviewTitle: "پێشبینینی پسوولەی PDF",
+        shareInvBtn: "هاوبەشیکردنی پسوولە",
         exportPdfBtn: "هەناردنی پسوولەی PDF",
-        billedTo: "بۆ کڕیار / BILLED TO",
-        invTotals: "کۆی گشتی / TOTALS",
+        invPreviewBadge: "پسوولە / INVOICE",
+        billedTo: "بۆ کڕیار",
+        invTotals: "کۆی گشتی",
         invNotesLabel: "وردەکاری / تێبینی",
         addPart: "زیادکردنی پارچەی گەراج / بار",
         partNamePh: "ناوی پارچە (نموونە: برێک پادی ئەکتۆرس MP4)",
@@ -580,6 +593,15 @@
         thCustRegion: "Region",
         thCustNotes: "Truck Notes",
         thCustAction: "Action",
+        downloadStatementBtn: "Export Account Statement (PDF)",
+        shareStatementBtn: "Share Statement",
+        closeProfileBtn: "Close",
+        profThInv: "Ref / Invoice",
+        profThDate: "Date",
+        profThType: "Type",
+        profThAmt: "Amount",
+        profThStatus: "Status",
+        profThDel: "Delete",
         newTx: "New Invoice / Payment",
         invNoLabel: "Invoice / Reference No.",
         txCustLabel: "Customer",
@@ -606,7 +628,9 @@
         thTxStatus: "Status",
         thTxActions: "Actions",
         pdfPreviewTitle: "PDF Invoice Preview",
+        shareInvBtn: "Share Invoice",
         exportPdfBtn: "Export PDF Invoice",
+        invPreviewBadge: "INVOICE",
         billedTo: "Billed To",
         invTotals: "Totals",
         invNotesLabel: "Details / Notes",
@@ -659,6 +683,15 @@
         thCustRegion: "المنطقة",
         thCustNotes: "ملاحظات الشاحنة",
         thCustAction: "إجراء",
+        downloadStatementBtn: "تصدير كشف الحساب (PDF)",
+        shareStatementBtn: "مشاركة كشف الحساب",
+        closeProfileBtn: "إغلاق",
+        profThInv: "الرقم / الفاتورة",
+        profThDate: "التاريخ",
+        profThType: "النوع",
+        profThAmt: "المبلغ",
+        profThStatus: "الحالة",
+        profThDel: "حذف",
         newTx: "فاتورة أو دفعة جديدة",
         invNoLabel: "رقم الفاتورة / المرجع",
         txCustLabel: "العميل",
@@ -685,7 +718,9 @@
         thTxStatus: "الحالة",
         thTxActions: "إجراءات",
         pdfPreviewTitle: "معاينة فاتورة PDF",
+        shareInvBtn: "مشاركة الفاتورة",
         exportPdfBtn: "تصدير فاتورة PDF",
+        invPreviewBadge: "فاتورة / INVOICE",
         billedTo: "فاتورة إلى",
         invTotals: "الإجمالي",
         invNotesLabel: "التفاصيل / الملاحظات",
@@ -738,6 +773,15 @@
         thCustRegion: "Bölge",
         thCustNotes: "Araç Notları",
         thCustAction: "İşlem",
+        downloadStatementBtn: "Hesap Özeti İndir (PDF)",
+        shareStatementBtn: "Hesap Özetini Paylaş",
+        closeProfileBtn: "Kapat",
+        profThInv: "Fatura / Ref",
+        profThDate: "Tarih",
+        profThType: "Tür",
+        profThAmt: "Tutar",
+        profThStatus: "Durum",
+        profThDel: "Sil",
         newTx: "Yeni Fatura / Ödeme",
         invNoLabel: "Fatura / Referans No.",
         txCustLabel: "Müşteri",
@@ -764,7 +808,9 @@
         thTxStatus: "Durum",
         thTxActions: "İşlemler",
         pdfPreviewTitle: "PDF Fatura Önizleme",
+        shareInvBtn: "Faturayı Paylaş",
         exportPdfBtn: "PDF Fatura İndir",
+        invPreviewBadge: "FATURA / INVOICE",
         billedTo: "Fatura Kesilen",
         invTotals: "Toplamlar",
         invNotesLabel: "Detaylar / Notlar",
@@ -817,6 +863,15 @@
         thCustRegion: "Region",
         thCustNotes: "LKW-Notizen",
         thCustAction: "Aktion",
+        downloadStatementBtn: "Kontoauszug exportieren (PDF)",
+        shareStatementBtn: "Kontoauszug teilen",
+        closeProfileBtn: "Schließen",
+        profThInv: "Beleg / Rechnung",
+        profThDate: "Datum",
+        profThType: "Typ",
+        profThAmt: "Betrag",
+        profThStatus: "Status",
+        profThDel: "Löschen",
         newTx: "Neue Rechnung / Zahlung",
         invNoLabel: "Rechnungs- / Belegnr.",
         txCustLabel: "Kunde",
@@ -843,7 +898,9 @@
         thTxStatus: "Status",
         thTxActions: "Aktionen",
         pdfPreviewTitle: "PDF-Rechnungsvorschau",
+        shareInvBtn: "Rechnung teilen",
         exportPdfBtn: "PDF-Rechnung exportieren",
+        invPreviewBadge: "RECHNUNG / INVOICE",
         billedTo: "Rechnungsempfänger",
         invTotals: "Summen",
         invNotesLabel: "Details / Notizen",
@@ -869,6 +926,200 @@
         thPartAdj: "Anpassen"
       }
     };
+
+    const DOC_I18N = {
+      ku: {
+        dir: "rtl",
+        lang: "ku",
+        phoneLabel: "تەلەفۆن / وەتساپ: +964 750 461 8256 • TikTok: @actros.erbil",
+        hoursLabel: "کاتەکانی کارکردن: شەممە–پێنجشەممە 07:00–19:00",
+        statementBadge: "کۆنووسی هەژمار",
+        statementTitle: "کۆنووسی هەژمار",
+        statementPrefix: "Statement",
+        invoiceBadge: "پسوولەی فەرمی",
+        invoiceTitle: "پسوولە",
+        forCustomer: "بۆ کڕیار:",
+        dateLabel: "بەروار:",
+        colDate: "بەروار",
+        colType: "جۆر",
+        colDetails: "وردەکاری / تێبینی",
+        colAmountIqd: "بڕ (IQD)",
+        noEntries: "هیچ تۆمارێک بۆ ئەم کڕیارە نییە",
+        summaryHeader: "پوختە",
+        totalBilled: "کۆی گشتی (بڕ):",
+        totalPaid: "بڕی دراو:",
+        totalRemaining: "بڕی ماوە:",
+        colBilledTo: "بۆ کڕیار",
+        colTotalUsd: "کۆی گشتی (USD)",
+        colTotalIqd: "کۆی گشتی (IQD)",
+        invoiceNotesHeading: "وردەکاری / پارچەکان / تێبینی:",
+        walkInCustomer: "کڕیاری سەردانیکەر",
+        defaultCustomer: "کڕیار",
+        typeInvoice: "پسوولە",
+        typePayment: "پارەدان",
+        statusPaid: "دراوە",
+        statusPartial: "بەشێک دراوە",
+        statusDue: "قەرز / ماوە",
+        shareBtn: "هاوبەشیکردن",
+        printBtn: "چاپ / PDF",
+        deleteBtn: "سڕینەوە"
+      },
+      en: {
+        dir: "ltr",
+        lang: "en",
+        phoneLabel: "Phone / WhatsApp: +964 750 461 8256 • TikTok: @actros.erbil",
+        hoursLabel: "Hours: Sat–Thu 07:00–19:00",
+        statementBadge: "ACCOUNT STATEMENT",
+        statementTitle: "Account Statement",
+        statementPrefix: "Statement",
+        invoiceBadge: "OFFICIAL INVOICE",
+        invoiceTitle: "Invoice",
+        forCustomer: "Customer:",
+        dateLabel: "Date:",
+        colDate: "Date",
+        colType: "Type",
+        colDetails: "Details / Notes",
+        colAmountIqd: "Amount (IQD)",
+        noEntries: "No records found for this customer",
+        summaryHeader: "Summary",
+        totalBilled: "Total Billed:",
+        totalPaid: "Total Paid:",
+        totalRemaining: "Balance Due:",
+        colBilledTo: "Billed To",
+        colTotalUsd: "Total (USD)",
+        colTotalIqd: "Total (IQD)",
+        invoiceNotesHeading: "Details / Parts / Notes:",
+        walkInCustomer: "Walk-in Customer",
+        defaultCustomer: "Customer",
+        typeInvoice: "Invoice",
+        typePayment: "Payment",
+        statusPaid: "Paid",
+        statusPartial: "Partial",
+        statusDue: "Due",
+        shareBtn: "Share PDF",
+        printBtn: "Print / PDF",
+        deleteBtn: "Delete"
+      },
+      ar: {
+        dir: "rtl",
+        lang: "ar",
+        phoneLabel: "الهاتف / واتساب: 8256 461 750 964+ • تيك توك: actros.erbil@",
+        hoursLabel: "ساعات العمل: السبت–الخميس 07:00–19:00",
+        statementBadge: "كشف حساب",
+        statementTitle: "كشف حساب العميل",
+        statementPrefix: "Statement",
+        invoiceBadge: "فاتورة رسمية",
+        invoiceTitle: "فاتورة",
+        forCustomer: "إلى العميل:",
+        dateLabel: "التاريخ:",
+        colDate: "التاريخ",
+        colType: "النوع",
+        colDetails: "التفاصيل / الملاحظات",
+        colAmountIqd: "المبلغ (IQD)",
+        noEntries: "لا توجد قيود مسجلة لهذا العميل",
+        summaryHeader: "الملخص",
+        totalBilled: "إجمالي الفواتير:",
+        totalPaid: "المبلغ المدفوع:",
+        totalRemaining: "الرصيد المتبقي:",
+        colBilledTo: "فاتورة إلى",
+        colTotalUsd: "الإجمالي (USD)",
+        colTotalIqd: "الإجمالي (IQD)",
+        invoiceNotesHeading: "التفاصيل / القطع / الملاحظات:",
+        walkInCustomer: "عميل نقدي / عام",
+        defaultCustomer: "عميل",
+        typeInvoice: "فاتورة",
+        typePayment: "دفعة",
+        statusPaid: "مدفوع",
+        statusPartial: "مدفوع جزئياً",
+        statusDue: "مستحق / آجل",
+        shareBtn: "مشاركة PDF",
+        printBtn: "طباعة / PDF",
+        deleteBtn: "حذف"
+      },
+      tr: {
+        dir: "ltr",
+        lang: "tr",
+        phoneLabel: "Telefon / WhatsApp: +964 750 461 8256 • TikTok: @actros.erbil",
+        hoursLabel: "Çalışma Saatleri: Cmt–Per 07:00–19:00",
+        statementBadge: "HESAP ÖZETİ",
+        statementTitle: "Müşteri Hesap Özeti",
+        statementPrefix: "Statement",
+        invoiceBadge: "RESMİ FATURA",
+        invoiceTitle: "Fatura",
+        forCustomer: "Müşteri:",
+        dateLabel: "Tarih:",
+        colDate: "Tarih",
+        colType: "Tür",
+        colDetails: "Detaylar / Notlar",
+        colAmountIqd: "Tutar (IQD)",
+        noEntries: "Bu müşteri için kayıt bulunamadı",
+        summaryHeader: "Özet",
+        totalBilled: "Toplam Faturalanan:",
+        totalPaid: "Ödenen Tutar:",
+        totalRemaining: "Kalan Bakiye:",
+        colBilledTo: "Fatura Kesilen",
+        colTotalUsd: "Toplam (USD)",
+        colTotalIqd: "Toplam (IQD)",
+        invoiceNotesHeading: "Detaylar / Parçalar / Notlar:",
+        walkInCustomer: "Perakende Müşteri",
+        defaultCustomer: "Müşteri",
+        typeInvoice: "Fatura",
+        typePayment: "Ödeme",
+        statusPaid: "Ödendi",
+        statusPartial: "Kısmi",
+        statusDue: "Ödenecek",
+        shareBtn: "PDF Paylaş",
+        printBtn: "Yazdır / PDF",
+        deleteBtn: "Sil"
+      },
+      de: {
+        dir: "ltr",
+        lang: "de",
+        phoneLabel: "Telefon / WhatsApp: +964 750 461 8256 • TikTok: @actros.erbil",
+        hoursLabel: "Öffnungszeiten: Sa–Do 07:00–19:00",
+        statementBadge: "KONTOAUSZUG",
+        statementTitle: "Kundenkontoauszug",
+        statementPrefix: "Statement",
+        invoiceBadge: "OFFIZIELLE RECHNUNG",
+        invoiceTitle: "Rechnung",
+        forCustomer: "Kunde:",
+        dateLabel: "Datum:",
+        colDate: "Datum",
+        colType: "Typ",
+        colDetails: "Details / Notizen",
+        colAmountIqd: "Betrag (IQD)",
+        noEntries: "Keine Einträge für diesen Kunden vorhanden",
+        summaryHeader: "Zusammenfassung",
+        totalBilled: "Gesamtbetrag:",
+        totalPaid: "Bezahlt:",
+        totalRemaining: "Offener Saldo:",
+        colBilledTo: "Rechnungsempfänger",
+        colTotalUsd: "Gesamt (USD)",
+        colTotalIqd: "Gesamt (IQD)",
+        invoiceNotesHeading: "Details / Teile / Notizen:",
+        walkInCustomer: "Laufkunde",
+        defaultCustomer: "Kunde",
+        typeInvoice: "Rechnung",
+        typePayment: "Zahlung",
+        statusPaid: "Bezahlt",
+        statusPartial: "Teilweise",
+        statusDue: "Offen",
+        shareBtn: "PDF teilen",
+        printBtn: "Drucken / PDF",
+        deleteBtn: "Löschen"
+      }
+    };
+
+    function getActiveLang() {
+      const selectVal = document.getElementById("langSelect")?.value;
+      const saved = localStorage.getItem("actros_lang");
+      const lang = selectVal || saved || "ku";
+      return DOC_I18N[lang] ? lang : "ku";
+    }
+
+    function getDocPack(lang = getActiveLang()) {
+      return DOC_I18N[lang] || DOC_I18N.ku;
+    }
 
     function setText(id, val) {
       const el = document.getElementById(id);
@@ -915,6 +1166,16 @@
       setText("t_thCustNotes", pack.thCustNotes);
       setText("t_thCustAction", pack.thCustAction);
 
+      setText("downloadStatementBtn", pack.downloadStatementBtn);
+      setText("shareStatementBtn", pack.shareStatementBtn);
+      setText("closeProfileBtn", pack.closeProfileBtn);
+      setText("t_profThInv", pack.profThInv);
+      setText("t_profThDate", pack.profThDate);
+      setText("t_profThType", pack.profThType);
+      setText("t_profThAmt", pack.profThAmt);
+      setText("t_profThStatus", pack.profThStatus);
+      setText("t_profThDel", pack.profThDel);
+
       setText("t_newTx", pack.newTx);
       setText("t_invNoLabel", pack.invNoLabel);
       setText("t_txCustLabel", pack.txCustLabel);
@@ -941,7 +1202,9 @@
       setText("t_thTxStatus", pack.thTxStatus);
       setText("t_thTxActions", pack.thTxActions);
       setText("t_pdfPreviewTitle", pack.pdfPreviewTitle);
+      setText("t_shareInvBtn", pack.shareInvBtn);
       setText("t_exportPdfBtn", pack.exportPdfBtn);
+      setText("t_invPreviewBadge", pack.invPreviewBadge);
       setText("t_billedTo", pack.billedTo);
       setText("t_invTotals", pack.invTotals);
       setText("t_invNotesLabel", pack.invNotesLabel);
@@ -971,6 +1234,18 @@
     function setLanguage(lang) {
       localStorage.setItem("actros_lang", lang);
       applyTranslations(lang);
+      renderTransactions();
+      populateCustomerSelect();
+      if (state.activePreviewTxId) {
+        selectInvoiceForPreview(state.activePreviewTxId);
+      } else {
+        const docPack = getDocPack(lang);
+        setText("invPreviewStatus", `${docPack.typeInvoice} • ${docPack.statusDue}`);
+        setText("invPreviewCustomer", docPack.walkInCustomer);
+      }
+      if (state.activeProfileCustomerId && !document.getElementById("customerProfilePanel")?.classList.contains("hidden")) {
+        openCustomerProfile(state.activeProfileCustomerId);
+      }
     }
 
     function saveFxRate() {
@@ -1028,15 +1303,17 @@
         : `${safeCustomer}_${safeDate}`;
     }
 
-    function translateTypeKu(entryType) {
-      return entryType === "payment" ? "پارەدان" : "پسوولە";
+    function translateTypeByLang(entryType, lang = getActiveLang()) {
+      const docPack = getDocPack(lang);
+      return entryType === "payment" ? docPack.typePayment : docPack.typeInvoice;
     }
 
-    function translateStatusKu(statusVal) {
+    function translateStatusByLang(statusVal, lang = getActiveLang()) {
+      const docPack = getDocPack(lang);
       const s = String(statusVal || "").toLowerCase();
-      if (s === "paid") return "دراوە";
-      if (s === "partial") return "بەشێک دراوە";
-      return "قەرز / ماوە";
+      if (s === "paid") return docPack.statusPaid;
+      if (s === "partial") return docPack.statusPartial;
+      return docPack.statusDue;
     }
 
     function syncUsdToIqd() {
@@ -1177,7 +1454,7 @@
     }
 
     async function deleteCustomer(id) {
-      if (!db || !confirm("دڵنیایت لە سڕینەوەی ئەم کڕیارە؟")) return;
+      if (!db || !confirm("Delete this customer?")) return;
       const { error } = await db.from("customers").delete().eq("id", id);
       if (error) return alert(error.message);
       await loadAllData();
@@ -1201,13 +1478,14 @@
             <button onclick="deleteCustomer('${c.id}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">هیچ کڕیارێک تۆمار نەکراوە</td></tr>`;
+      `).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">—</td></tr>`;
     }
 
     function populateCustomerSelect() {
       const sel = document.getElementById("txCustomerId");
       if (!sel) return;
-      sel.innerHTML = `<option value="">کڕیاری سەردانیکەر / گشتی</option>` + state.customers.map(c =>
+      const docPack = getDocPack();
+      sel.innerHTML = `<option value="">${escapeHtml(docPack.walkInCustomer)}</option>` + state.customers.map(c =>
         `<option value="${c.id}">${escapeHtml(c.full_name)}</option>`
       ).join("");
     }
@@ -1237,11 +1515,14 @@
     function selectInvoiceForPreview(id) {
       const tx = state.transactions.find(t => t.id === id);
       if (!tx) return;
+      state.activePreviewTxId = id;
+      const lang = getActiveLang();
+      const docPack = getDocPack(lang);
       const cust = state.customers.find(c => c.id === tx.customer_id);
       document.getElementById("invPreviewNo").textContent = tx.invoice_no;
       document.getElementById("invPreviewDate").textContent = formatDateDMY(tx.created_at);
-      document.getElementById("invPreviewStatus").textContent = `${translateTypeKu(tx.entry_type)} • ${translateStatusKu(tx.status)}`;
-      document.getElementById("invPreviewCustomer").textContent = cust ? cust.full_name : "کڕیاری سەردانیکەر";
+      document.getElementById("invPreviewStatus").textContent = `${translateTypeByLang(tx.entry_type, lang)} • ${translateStatusByLang(tx.status, lang)}`;
+      document.getElementById("invPreviewCustomer").textContent = cust ? cust.full_name : docPack.walkInCustomer;
       document.getElementById("invPreviewPhone").textContent = cust?.phone || "";
       document.getElementById("invPreviewUsd").textContent = formatUsd(tx.amount_usd);
       document.getElementById("invPreviewIqd").textContent = formatIqd(tx.amount_iqd);
@@ -1249,19 +1530,21 @@
     }
 
     function renderTransactions() {
+      const lang = getActiveLang();
+      const docPack = getDocPack(lang);
       const tbody = document.getElementById("txTableBody");
       tbody.innerHTML = state.transactions.map(tx => {
         const cust = state.customers.find(c => c.id === tx.customer_id);
         return `
           <tr>
             <td class="py-2 pr-2 font-mono text-amber-300">${escapeHtml(tx.invoice_no)}</td>
-            <td class="py-2 pr-2 text-white">${escapeHtml(cust ? cust.full_name : "کڕیاری سەردانیکەر")}</td>
-            <td class="py-2 pr-2 text-slate-300">${escapeHtml(translateTypeKu(tx.entry_type))}</td>
+            <td class="py-2 pr-2 text-white">${escapeHtml(cust ? cust.full_name : docPack.walkInCustomer)}</td>
+            <td class="py-2 pr-2 text-slate-300">${escapeHtml(translateTypeByLang(tx.entry_type, lang))}</td>
             <td class="py-2 pr-2">
               <div class="font-semibold text-white">${formatUsd(tx.amount_usd)}</div>
               <div class="text-[11px] text-slate-400">${formatIqd(tx.amount_iqd)}</div>
             </td>
-            <td class="py-2 pr-2 text-slate-200">${escapeHtml(translateStatusKu(tx.status))}</td>
+            <td class="py-2 pr-2 text-slate-200">${escapeHtml(translateStatusByLang(tx.status, lang))}</td>
             <td class="py-2 text-right space-x-1">
               <button onclick="selectInvoiceForPreview('${tx.id}')" class="rounded bg-amber-500/20 px-2 py-1 text-amber-300 hover:bg-amber-500/30">Preview</button>
               <button type="button" onclick="openEditTransaction('${tx.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
@@ -1269,13 +1552,16 @@
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">هیچ تۆمارێکی دارایی نییە</td></tr>`;
+      }).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-400">—</td></tr>`;
     }
 
     function openCustomerProfile(customerId) {
       const cust = state.customers.find(c => c.id === customerId);
       if (!cust) return;
+      state.activeProfileCustomerId = customerId;
 
+      const lang = getActiveLang();
+      const docPack = getDocPack(lang);
       const entries = state.transactions.filter(t => t.customer_id === customerId);
       let billedUsd = 0, billedIqd = 0, paidUsd = 0, paidIqd = 0;
 
@@ -1300,8 +1586,8 @@
 
       setText("profCustName", cust.full_name);
       setText("profCustMeta", [cust.phone, cust.city_region, cust.truck_notes].filter(Boolean).join(" • ") || "—");
-      setText("profSummaryUsd", `پسوولە: ${formatUsd(billedUsd)} | دراو: ${formatUsd(paidUsd)} | ماوە: ${formatUsd(balanceUsd)}`);
-      setText("profSummaryIqd", `پسوولە: ${formatIqd(billedIqd)} | دراو: ${formatIqd(paidIqd)} | ماوە: ${formatIqd(balanceIqd)}`);
+      setText("profSummaryUsd", `${docPack.typeInvoice}: ${formatUsd(billedUsd)} | ${docPack.totalPaid} ${formatUsd(paidUsd)} | ${docPack.totalRemaining} ${formatUsd(balanceUsd)}`);
+      setText("profSummaryIqd", `${docPack.typeInvoice}: ${formatIqd(billedIqd)} | ${docPack.totalPaid} ${formatIqd(paidIqd)} | ${docPack.totalRemaining} ${formatIqd(balanceIqd)}`);
 
       const dlBtn = document.getElementById("downloadStatementBtn");
       if (dlBtn) dlBtn.onclick = () => downloadCustomerStatementPdf(cust.id);
@@ -1316,22 +1602,21 @@
         <tr>
           <td class="py-2 pr-2 font-mono font-semibold text-amber-700">${escapeHtml(tx.invoice_no)}</td>
           <td class="py-2 pr-2 text-slate-700">${escapeHtml(formatDateDMY(tx.created_at))}</td>
-          <td class="py-2 pr-2 text-slate-800">${escapeHtml(translateTypeKu(tx.entry_type))}</td>
+          <td class="py-2 pr-2 text-slate-800">${escapeHtml(translateTypeByLang(tx.entry_type, lang))}</td>
           <td class="py-2 pr-2 font-semibold text-slate-900">${formatUsd(tx.amount_usd)} / ${formatIqd(tx.amount_iqd)}</td>
-          <td class="py-2 pr-2 text-slate-700">${escapeHtml(translateStatusKu(tx.status))}</td>
+          <td class="py-2 pr-2 text-slate-700">${escapeHtml(translateStatusByLang(tx.status, lang))}</td>
           <td class="py-2 text-right">
-            <button type="button" onclick="deleteTransaction('${tx.id}', '${cust.id}')" class="rounded bg-rose-600/15 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-600/25">سڕینەوە</button>
+            <button type="button" onclick="deleteTransaction('${tx.id}', '${cust.id}')" class="rounded bg-rose-600/15 px-2 py-1 font-semibold text-rose-700 hover:bg-rose-600/25">${escapeHtml(docPack.deleteBtn)}</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-500">هیچ تۆمارێک بۆ ئەم کڕیارە نییە</td></tr>`;
+      `).join("") || `<tr><td colspan="6" class="py-4 text-center text-slate-500">${escapeHtml(docPack.noEntries)}</td></tr>`;
     }
 
     async function deleteTransaction(txId, customerId) {
       if (!db) return;
       const tx = state.transactions.find(t => t.id === txId);
       if (!tx) return;
-      const labelKu = tx.entry_type === "payment" ? "پارەدانی" : "پسوولەی";
-      if (!confirm(`دڵنیایت لە سڕینەوەی ${labelKu} ${tx.invoice_no}؟`)) return;
+      if (!confirm(`Delete ${tx.invoice_no}?`)) return;
 
       const { error } = await db
         .from("transactions")
@@ -1343,9 +1628,10 @@
       if (customerId) openCustomerProfile(customerId);
     }
 
-    async function renderHtmlToPdfBlob(innerHtml) {
+    async function renderHtmlToPdfBlob(innerHtml, lang = getActiveLang()) {
       const JsPDF = window.jspdf?.jsPDF || window.jsPDF;
       if (!JsPDF) return null;
+      const docPack = getDocPack(lang);
 
       const host = document.createElement("div");
       host.style.position = "fixed";
@@ -1355,8 +1641,8 @@
       host.style.background = "#ffffff";
       host.style.padding = "12px";
       host.style.boxSizing = "border-box";
-      host.setAttribute("dir", "rtl");
-      host.setAttribute("lang", "ku");
+      host.setAttribute("dir", docPack.dir);
+      host.setAttribute("lang", docPack.lang);
       host.innerHTML = innerHtml;
       document.body.appendChild(host);
 
@@ -1388,11 +1674,14 @@
       }
     }
 
-    function buildStandaloneKurdishHtml(innerHtml, docTitle = "Ahmed Actros", fileBaseName = "Ahmed_Actros") {
+    function buildStandaloneLocalizedHtml(innerHtml, docTitle = "Ahmed Actros", fileBaseName = "Ahmed_Actros", lang = getActiveLang()) {
       const originHref = window.location.href.replace(/[^/]*$/, "");
       const safeFileBase = sanitizeFileNamePart(fileBaseName, "Ahmed_Actros");
+      const docPack = getDocPack(lang);
+      const isRtl = docPack.dir === "rtl";
+
       return `<!DOCTYPE html>
-<html lang="ku" dir="rtl">
+<html lang="${escapeHtml(docPack.lang)}" dir="${escapeHtml(docPack.dir)}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1439,7 +1728,7 @@
       font-size: 11px;
       color: #fbbf24;
       direction: ltr;
-      text-align: right;
+      text-align: ${isRtl ? "right" : "left"};
       word-break: break-all;
     }
     .toolbar-actions {
@@ -1495,8 +1784,8 @@
       <span id="sheetFileNameBadge" class="toolbar-filename">${escapeHtml(safeFileBase)}.pdf</span>
     </div>
     <div class="toolbar-actions">
-      <button type="button" class="btn-share" onclick="shareNamedSheet()">هاوبەشیکردن</button>
-      <button type="button" class="btn-print" onclick="window.print()">چاپ / PDF</button>
+      <button type="button" class="btn-share" onclick="shareNamedSheet()">${escapeHtml(docPack.shareBtn)}</button>
+      <button type="button" class="btn-print" onclick="window.print()">${escapeHtml(docPack.printBtn)}</button>
     </div>
   </div>
   <div id="sheetContent" class="sheet-wrap">${innerHtml}</div>
@@ -1563,8 +1852,8 @@
 </html>`;
     }
 
-    function openStandaloneKurdishSheet(innerHtml, docTitle = "Ahmed Actros", fileBaseName = "Ahmed_Actros") {
-      const fullDoc = buildStandaloneKurdishHtml(innerHtml, docTitle, fileBaseName);
+    function openStandaloneLocalizedSheet(innerHtml, docTitle = "Ahmed Actros", fileBaseName = "Ahmed_Actros", lang = getActiveLang()) {
+      const fullDoc = buildStandaloneLocalizedHtml(innerHtml, docTitle, fileBaseName, lang);
       const safeFileBase = sanitizeFileNamePart(fileBaseName, "Ahmed_Actros");
 
       const win = window.open("", "_blank");
@@ -1585,9 +1874,9 @@
       }
     }
 
-    async function shareKurdishHtmlFile(innerHtml, docTitle, fileBaseName) {
+    async function shareLocalizedPdfFile(innerHtml, docTitle, fileBaseName, lang = getActiveLang()) {
       const safeFileBase = sanitizeFileNamePart(fileBaseName, "Ahmed_Actros");
-      const pdfBlob = await renderHtmlToPdfBlob(innerHtml);
+      const pdfBlob = await renderHtmlToPdfBlob(innerHtml, lang);
       if (pdfBlob) {
         const pdfFile = new File([pdfBlob], `${safeFileBase}.pdf`, { type: "application/pdf" });
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -1612,23 +1901,25 @@
         return;
       }
 
-      openStandaloneKurdishSheet(innerHtml, docTitle, safeFileBase);
+      openStandaloneLocalizedSheet(innerHtml, docTitle, safeFileBase, lang);
     }
 
-    function printKurdishHtml(innerHtml, docTitle = "Ahmed Actros — کۆنووسی هەژمار / پسوولە", fileBaseName = "Ahmed_Actros") {
-      openStandaloneKurdishSheet(innerHtml, docTitle, fileBaseName);
+    function printLocalizedHtml(innerHtml, docTitle = "Ahmed Actros", fileBaseName = "Ahmed_Actros", lang = getActiveLang()) {
+      openStandaloneLocalizedSheet(innerHtml, docTitle, fileBaseName, lang);
     }
 
-    function buildInvoiceDesignHeaderKu(badgeText) {
+    function buildInvoiceDesignHeader(badgeText, lang = getActiveLang()) {
+      const docPack = getDocPack(lang);
+      const startAlign = docPack.dir === "rtl" ? "right" : "left";
       return `
         <div style="background:#0f172a;color:#f8fafc;border-radius:10px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;">
             <img src="IMG_9568.jpeg" alt="Ahmed Actros Logo" style="width:46px;height:46px;border-radius:8px;border:1px solid #f59e0b;object-fit:cover;background:#020617;flex-shrink:0;" />
-            <div style="text-align:right;line-height:1.35;">
+            <div style="text-align:${startAlign};line-height:1.35;">
               <div style="font-size:14px;font-weight:800;color:#fbbf24;">AHMED ACTROS | أحمد أكتروس</div>
               <div style="font-size:10.5px;color:#e2e8f0;">North Industrial Area (In Safeen), Erbil 44001 IRQ</div>
-              <div style="font-size:10.5px;color:#cbd5e1;">تەلەفۆن / وەتساپ: +964 750 461 8256 • TikTok: @actros.erbil</div>
-              <div style="font-size:10px;color:#94a3b8;">کاتەکانی کارکردن: شەممە–پێنجشەممە 07:00–19:00</div>
+              <div style="font-size:10.5px;color:#cbd5e1;">${escapeHtml(docPack.phoneLabel)}</div>
+              <div style="font-size:10px;color:#94a3b8;">${escapeHtml(docPack.hoursLabel)}</div>
             </div>
           </div>
           <div style="background:#f59e0b;color:#0f172a;font-weight:800;font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;">
@@ -1642,6 +1933,12 @@
       const cust = state.customers.find(c => c.id === customerId);
       if (!cust) return null;
 
+      const lang = getActiveLang();
+      const docPack = getDocPack(lang);
+      const isRtl = docPack.dir === "rtl";
+      const startAlign = isRtl ? "right" : "left";
+      const endAlign = isRtl ? "left" : "right";
+
       const entries = state.transactions
         .filter(t => t.customer_id === customerId)
         .slice()
@@ -1649,9 +1946,9 @@
 
       const todayObj = new Date();
       const todayStr = formatDateDMY(todayObj);
-      const customerLabel = cust.full_name || "کڕیار";
+      const customerLabel = cust.full_name || docPack.defaultCustomer;
       const fileBaseName = buildDocumentBaseName({
-        prefix: "Statement",
+        prefix: docPack.statementPrefix,
         customerName: customerLabel,
         dateVal: todayObj
       });
@@ -1675,47 +1972,47 @@
       const totalRemainingUsd = Math.max(0, totalBilledUsd - totalPaidUsd);
 
       const rowsHtml = entries.map(tx => {
-        const typeKu = translateTypeKu(tx.entry_type);
-        const memoText = tx.notes || tx.payment_method || (tx.invoice_no ? `پسوولە: ${tx.invoice_no}` : "—");
+        const typeLabel = translateTypeByLang(tx.entry_type, lang);
+        const memoText = tx.notes || tx.payment_method || (tx.invoice_no ? `${docPack.invoiceTitle}: ${tx.invoice_no}` : "—");
         const amountIqdText = formatIqdNumber(tx.amount_iqd);
         const dateText = formatDateDMY(tx.created_at);
         return `
           <tr>
             <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;">${escapeHtml(dateText)}</td>
-            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;font-weight:700;">${escapeHtml(typeKu)}</td>
-            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:right;">${escapeHtml(memoText)}</td>
-            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:left;white-space:nowrap;font-weight:700;">${escapeHtml(amountIqdText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;font-weight:700;">${escapeHtml(typeLabel)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:${startAlign};">${escapeHtml(memoText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:${endAlign};white-space:nowrap;font-weight:700;">${escapeHtml(amountIqdText)}</td>
           </tr>
         `;
       }).join("") || `
         <tr>
-          <td colspan="4" style="border:1px solid #cbd5e1;padding:10px;text-align:center;color:#64748b;">هیچ تۆمارێک بۆ ئەم کڕیارە نییە</td>
+          <td colspan="4" style="border:1px solid #cbd5e1;padding:10px;text-align:center;color:#64748b;">${escapeHtml(docPack.noEntries)}</td>
         </tr>
       `;
 
       const statementHtml = `
-        <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
-          ${buildInvoiceDesignHeaderKu("کۆنووسی هەژمار")}
+        <div dir="${escapeHtml(docPack.dir)}" lang="${escapeHtml(docPack.lang)}" style="background:#ffffff;color:#0f172a;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
+          ${buildInvoiceDesignHeader(docPack.statementBadge, lang)}
 
           <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:9px 12px;">
-            <div style="text-align:right;">
-              <div style="font-size:10.5px;font-weight:700;color:#64748b;">بۆ کڕیار:</div>
+            <div style="text-align:${startAlign};">
+              <div style="font-size:10.5px;font-weight:700;color:#64748b;">${escapeHtml(docPack.forCustomer)}</div>
               <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-top:1px;">${escapeHtml(customerLabel)}</div>
               <div style="font-size:10.5px;color:#475569;margin-top:1px;">${escapeHtml([cust.phone, cust.city_region, cust.truck_notes].filter(Boolean).join(" • "))}</div>
             </div>
-            <div style="text-align:left;">
-              <div style="font-size:12.5px;font-weight:800;color:#0f172a;">کۆنووسی هەژمار</div>
-              <div style="font-size:10.5px;font-weight:700;color:#475569;margin-top:2px;">بەروار: ${escapeHtml(todayStr)}</div>
+            <div style="text-align:${endAlign};">
+              <div style="font-size:12.5px;font-weight:800;color:#0f172a;">${escapeHtml(docPack.statementTitle)}</div>
+              <div style="font-size:10.5px;font-weight:700;color:#475569;margin-top:2px;">${escapeHtml(docPack.dateLabel)} ${escapeHtml(todayStr)}</div>
             </div>
           </div>
 
           <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px;color:#0f172a;">
             <thead>
               <tr style="background:#e2e8f0;color:#0f172a;font-weight:800;">
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:15%;">بەروار</th>
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:15%;">جۆر</th>
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:50%;">وردەکاری / تێبینی</th>
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:20%;">بڕ (IQD)</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:15%;">${escapeHtml(docPack.colDate)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:center;width:15%;">${escapeHtml(docPack.colType)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:${startAlign};width:50%;">${escapeHtml(docPack.colDetails)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:${endAlign};width:20%;">${escapeHtml(docPack.colAmountIqd)}</th>
               </tr>
             </thead>
             <tbody>
@@ -1727,26 +2024,26 @@
             <table style="border-collapse:collapse;font-size:11.5px;font-weight:800;color:#0f172a;">
               <thead>
                 <tr style="background:#e2e8f0;">
-                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:right;">پوختە</th>
-                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:left;">IQD</th>
-                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:left;">USD</th>
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:${startAlign};">${escapeHtml(docPack.summaryHeader)}</th>
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:${endAlign};">IQD</th>
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:${endAlign};">USD</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:right;">کۆی گشتی (بڕ):</td>
-                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalBilledIqd))}</td>
-                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalBilledUsd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:${startAlign};">${escapeHtml(docPack.totalBilled)}</td>
+                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatIqd(totalBilledIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatUsd(totalBilledUsd))}</td>
                 </tr>
                 <tr>
-                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:right;">بڕی دراو:</td>
-                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalPaidIqd))}</td>
-                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalPaidUsd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:${startAlign};">${escapeHtml(docPack.totalPaid)}</td>
+                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatIqd(totalPaidIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatUsd(totalPaidUsd))}</td>
                 </tr>
                 <tr>
-                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:right;">بڕی ماوە:</td>
-                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatIqd(totalRemainingIqd))}</td>
-                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:5px 10px;text-align:left;white-space:nowrap;">${escapeHtml(formatUsd(totalRemainingUsd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:${startAlign};">${escapeHtml(docPack.totalRemaining)}</td>
+                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatIqd(totalRemainingIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatUsd(totalRemainingUsd))}</td>
                 </tr>
               </tbody>
             </table>
@@ -1755,7 +2052,8 @@
       `;
 
       return {
-        docTitle: `کۆنووسی هەژمار — ${customerLabel}`,
+        lang,
+        docTitle: `${docPack.statementTitle} — ${customerLabel}`,
         fileBaseName,
         statementHtml
       };
@@ -1764,20 +2062,26 @@
     async function downloadCustomerStatementPdf(customerId) {
       const payload = buildCustomerStatementPayload(customerId);
       if (!payload) return;
-      printKurdishHtml(payload.statementHtml, payload.docTitle, payload.fileBaseName);
+      printLocalizedHtml(payload.statementHtml, payload.docTitle, payload.fileBaseName, payload.lang);
     }
 
     async function shareCustomerStatement(customerId) {
       const payload = buildCustomerStatementPayload(customerId);
       if (!payload) return;
-      await shareKurdishHtmlFile(payload.statementHtml, payload.docTitle, payload.fileBaseName);
+      await shareLocalizedPdfFile(payload.statementHtml, payload.docTitle, payload.fileBaseName, payload.lang);
     }
 
     function buildInvoiceDocumentPayload() {
+      const lang = getActiveLang();
+      const docPack = getDocPack(lang);
+      const isRtl = docPack.dir === "rtl";
+      const startAlign = isRtl ? "right" : "left";
+      const endAlign = isRtl ? "left" : "right";
+
       const invNo = document.getElementById("invPreviewNo")?.textContent?.trim() || "INV-2026-0001";
       const invDate = document.getElementById("invPreviewDate")?.textContent?.trim() || formatDateDMY(new Date());
-      const invStatus = document.getElementById("invPreviewStatus")?.textContent?.trim() || "پسوولە • قەرز / ماوە";
-      const custName = document.getElementById("invPreviewCustomer")?.textContent?.trim() || "کڕیاری سەردانیکەر";
+      const invStatus = document.getElementById("invPreviewStatus")?.textContent?.trim() || `${docPack.typeInvoice} • ${docPack.statusDue}`;
+      const custName = document.getElementById("invPreviewCustomer")?.textContent?.trim() || docPack.walkInCustomer;
       const custPhone = document.getElementById("invPreviewPhone")?.textContent?.trim() || "";
       const usdTotal = document.getElementById("invPreviewUsd")?.textContent?.trim() || "$0.00";
       const iqdTotal = document.getElementById("invPreviewIqd")?.textContent?.trim() || "0 IQD";
@@ -1790,13 +2094,13 @@
       });
 
       const invoicePrintHtml = `
-        <div dir="rtl" lang="ku" style="background:#ffffff;color:#0f172a;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
-          ${buildInvoiceDesignHeaderKu("پسوولەی فەرمی")}
+        <div dir="${escapeHtml(docPack.dir)}" lang="${escapeHtml(docPack.lang)}" style="background:#ffffff;color:#0f172a;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
+          ${buildInvoiceDesignHeader(docPack.invoiceBadge, lang)}
 
           <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #cbd5e1;padding-bottom:8px;">
-            <div style="text-align:right;">
+            <div style="text-align:${startAlign};">
               <div style="font-size:13.5px;font-weight:800;color:#0f172a;">${escapeHtml(invNo)}</div>
-              <div style="font-size:10.5px;color:#475569;margin-top:2px;">بەروار: ${escapeHtml(invDate)}</div>
+              <div style="font-size:10.5px;color:#475569;margin-top:2px;">${escapeHtml(docPack.dateLabel)} ${escapeHtml(invDate)}</div>
             </div>
             <div style="background:#fef3c7;color:#78350f;font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:6px;">
               ${escapeHtml(invStatus)}
@@ -1806,36 +2110,37 @@
           <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px;color:#0f172a;">
             <thead>
               <tr style="background:#e2e8f0;font-weight:800;">
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:45%;">بۆ کڕیار</th>
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:right;width:35%;">کۆی گشتی (USD)</th>
-                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:left;width:20%;">کۆی گشتی (IQD)</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:${startAlign};width:45%;">${escapeHtml(docPack.colBilledTo)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:${startAlign};width:35%;">${escapeHtml(docPack.colTotalUsd)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 8px;text-align:${endAlign};width:20%;">${escapeHtml(docPack.colTotalIqd)}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;">
+                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;text-align:${startAlign};">
                   <div style="font-weight:800;font-size:12.5px;">${escapeHtml(custName)}</div>
                   <div style="font-size:10.5px;color:#475569;margin-top:2px;">${escapeHtml(custPhone)}</div>
                 </td>
-                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;font-weight:800;font-size:12.5px;">
+                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;text-align:${startAlign};font-weight:800;font-size:12.5px;">
                   ${escapeHtml(usdTotal)}
                 </td>
-                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;text-align:left;font-weight:800;font-size:12.5px;">
+                <td style="border:1px solid #cbd5e1;padding:8px;vertical-align:top;text-align:${endAlign};font-weight:800;font-size:12.5px;">
                   ${escapeHtml(iqdTotal)}
                 </td>
               </tr>
             </tbody>
           </table>
 
-          <div style="margin-top:10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:8px 10px;">
-            <div style="font-size:10.5px;font-weight:800;color:#334155;">وردەکاری / پارچەکان / تێبینی:</div>
+          <div style="margin-top:10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:8px 10px;text-align:${startAlign};">
+            <div style="font-size:10.5px;font-weight:800;color:#334155;">${escapeHtml(docPack.invoiceNotesHeading)}</div>
             <div style="font-size:11.5px;color:#0f172a;margin-top:3px;white-space:pre-line;">${escapeHtml(notes)}</div>
           </div>
         </div>
       `;
 
       return {
-        docTitle: `پسوولە — ${invNo} (${custName})`,
+        lang,
+        docTitle: `${docPack.invoiceTitle} — ${invNo} (${custName})`,
         fileBaseName,
         invoicePrintHtml
       };
@@ -1843,12 +2148,12 @@
 
     function downloadInvoicePdf() {
       const payload = buildInvoiceDocumentPayload();
-      printKurdishHtml(payload.invoicePrintHtml, payload.docTitle, payload.fileBaseName);
+      printLocalizedHtml(payload.invoicePrintHtml, payload.docTitle, payload.fileBaseName, payload.lang);
     }
 
     async function shareInvoiceDocument() {
       const payload = buildInvoiceDocumentPayload();
-      await shareKurdishHtmlFile(payload.invoicePrintHtml, payload.docTitle, payload.fileBaseName);
+      await shareLocalizedPdfFile(payload.invoicePrintHtml, payload.docTitle, payload.fileBaseName, payload.lang);
     }
 
     async function addPart(e) {
@@ -1910,7 +2215,7 @@
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">هیچ پارچەیەک لە کۆگادا نییە</td></tr>`;
+      }).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">—</td></tr>`;
     }
 
     function escapeHtml(str) {
@@ -1935,10 +2240,13 @@
       const custSelect = document.getElementById("editTxCustomerSelect");
       if (!tx || !modal) return;
 
+      const lang = getActiveLang();
+      const docPack = getDocPack(lang);
+
       if (custSelect) {
         const customers = Array.isArray(state.customers) ? state.customers : [];
         custSelect.innerHTML =
-          `<option value="">کڕیاری سەردانیکەر / گشتی</option>` +
+          `<option value="">${escapeHtml(docPack.walkInCustomer)}</option>` +
           customers
             .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.full_name || "Unnamed Customer")}</option>`)
             .join("");
@@ -1954,7 +2262,7 @@
       document.getElementById("editTxId").value = tx.id;
       document.getElementById("editTxCustomerId").value = tx.customer_id || "";
       document.getElementById("editTxTitle").textContent =
-        `دەستکاری ${translateTypeKu(tx.entry_type)} — ${tx.invoice_no || ""}`;
+        `${translateTypeByLang(tx.entry_type, lang)} — ${tx.invoice_no || ""}`;
       document.getElementById("editTxFxRate").value = inferredRate > 0 ? inferredRate : state.fxRate;
       document.getElementById("editTxUsd").value = usdVal;
       document.getElementById("editTxIqd").value = iqdVal;
@@ -2033,7 +2341,7 @@
   <div id="editTxModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
     <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-xl">
       <div class="mb-3 flex items-center justify-between">
-        <h3 id="editTxTitle" class="text-base font-bold text-amber-300">دەستکاری تۆمار</h3>
+        <h3 id="editTxTitle" class="text-base font-bold text-amber-300">Edit Entry</h3>
         <button type="button" onclick="closeEditTransactionModal()" class="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700">✕</button>
       </div>
 
@@ -2042,55 +2350,55 @@
         <input type="hidden" id="editTxCustomerId" />
 
         <div>
-          <label class="mb-1 block text-xs text-slate-300">کڕیار / Customer</label>
+          <label class="mb-1 block text-xs text-slate-300">Customer / کڕیار / العميل</label>
           <select id="editTxCustomerSelect" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
-            <option value="">کڕیاری سەردانیکەر / گشتی</option>
+            <option value="">Walk-in Customer</option>
           </select>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="mb-1 block text-xs text-slate-300">نرخ (1 USD)</label>
+            <label class="mb-1 block text-xs text-slate-300">Rate (1 USD)</label>
             <input id="editTxFxRate" type="number" step="1" min="1" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm font-semibold text-amber-300" />
           </div>
           <div>
-            <label class="mb-1 block text-xs text-slate-300">بڕ (USD)</label>
+            <label class="mb-1 block text-xs text-slate-300">Amount (USD)</label>
             <input id="editTxUsd" type="number" step="0.01" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="mb-1 block text-xs text-slate-300">بڕ (IQD)</label>
+            <label class="mb-1 block text-xs text-slate-300">Amount (IQD)</label>
             <input id="editTxIqd" type="number" step="1" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm text-white" />
           </div>
         </div>
         <div class="flex justify-end">
           <button type="button" onclick="recalcEditIqdFromRate()" class="rounded bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-amber-300 hover:bg-slate-700">
-            حیسابکردنی دینار بەپێی نرخ (USD × Rate)
+            Recalculate IQD (USD × Rate)
           </button>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="mb-1 block text-xs text-slate-300">دۆخ / Status</label>
+            <label class="mb-1 block text-xs text-slate-300">Status</label>
             <select id="editTxStatus" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
-              <option value="Due">قەرز / ماوە (Due)</option>
-              <option value="Partial">بەشێک دراوە (Partial)</option>
-              <option value="Paid">دراوە (Paid)</option>
+              <option value="Due">Due</option>
+              <option value="Partial">Partial</option>
+              <option value="Paid">Paid</option>
             </select>
           </div>
           <div>
-            <label class="mb-1 block text-xs text-slate-300">شێوازی پارەدان</label>
+            <label class="mb-1 block text-xs text-slate-300">Payment Method</label>
             <input id="editTxMethod" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           </div>
         </div>
 
         <div>
-          <label class="mb-1 block text-xs text-slate-300">وردەکاری / پارچەکان / تێبینی</label>
+          <label class="mb-1 block text-xs text-slate-300">Details / Parts / Notes</label>
           <textarea id="editTxNotes" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeEditTransactionModal()" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">پاشگەزبوونەوە</button>
-          <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">پاشەکەوتکردن</button>
+          <button type="button" onclick="closeEditTransactionModal()" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">Save</button>
         </div>
       </form>
     </div>
