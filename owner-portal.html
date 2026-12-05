@@ -178,6 +178,7 @@
       <button onclick="switchTab('customers')" id="tabBtn-customers" class="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950">Customers</button>
       <button onclick="switchTab('ledger')" id="tabBtn-ledger" class="rounded-lg border border-slate-700 bg-slatecard px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500">Ledger & Invoices</button>
       <button onclick="switchTab('inventory')" id="tabBtn-inventory" class="rounded-lg border border-slate-700 bg-slatecard px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500">Garage Inventory & Shipments</button>
+      <button onclick="switchTab('expenses')" id="tabBtn-expenses" class="rounded-lg border border-slate-700 bg-slatecard px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500">Expenses</button>
       <button onclick="switchTab('reports')" id="tabBtn-reports" class="rounded-lg border border-slate-700 bg-slatecard px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500">Reports</button>
     </nav>
 
@@ -438,10 +439,11 @@
               <input id="partCost" type="number" step="0.01" value="0.00" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
             </div>
             <div>
-              <label id="t_partPriceLabel" class="mb-1 block text-xs text-slate-400">Sell Price (USD)</label>
-              <input id="partPrice" type="number" step="0.01" value="0.00" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+              <label id="t_partPriceLabel" class="mb-1 block text-xs text-slate-400">Sell Price (USD) — Optional</label>
+              <input id="partPrice" type="number" step="0.01" value="0.00" placeholder="Optional" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
             </div>
           </div>
+          <p id="t_partPriceHint" class="text-[11px] text-slate-400">Sell price can stay 0.00 until you decide or quote a price later.</p>
           <button id="t_savePartBtn" type="submit" class="w-full rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">Save Part</button>
         </form>
 
@@ -468,13 +470,69 @@
       </div>
     </section>
 
-    <!-- TAB 4: REPORTS (PROFIT & LOSS + MONTHLY / YEARLY / ALL TRANSACTIONS PDF) -->
+    <!-- TAB 4: EXPENSES -->
+    <section id="tab-expenses" class="hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <form onsubmit="addExpense(event)" class="rounded-xl border border-slate-800 bg-slatecard p-5 space-y-3">
+          <h3 id="t_addExpense" class="text-sm font-bold text-amber-400">Record Expense / Purchase</h3>
+          <div>
+            <label id="t_expDateLabel" class="mb-1 block text-xs text-slate-400">Date</label>
+            <input id="expDate" type="date" required class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label id="t_expCatLabel" class="mb-1 block text-xs text-slate-400">Category</label>
+            <input id="expCategory" type="text" required placeholder="Parts Purchase, Shipping, Rent, Electricity..." class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label id="t_expUsdLabel" class="mb-1 block text-xs text-slate-400">Amount (USD)</label>
+              <input id="expUsd" type="number" step="0.01" oninput="syncExpUsdToIqd()" value="0.00" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label id="t_expIqdLabel" class="mb-1 block text-xs text-slate-400">Amount (IQD)</label>
+              <input id="expIqd" type="number" step="1" oninput="syncExpIqdToUsd()" value="0" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
+            </div>
+          </div>
+          <select id="expMethod" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white">
+            <option value="Cash USD">Cash (USD)</option>
+            <option value="Cash IQD">Cash (IQD)</option>
+            <option value="Transfer">Transfer (FIB / FastPay / Bank)</option>
+          </select>
+          <textarea id="expNotes" rows="2" placeholder="What you paid for (e.g., 4x brake pads bought, shipment...)" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white"></textarea>
+          <button id="t_saveExpBtn" type="submit" class="w-full rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">Save Expense</button>
+        </form>
+
+        <div class="lg:col-span-2 rounded-xl border border-slate-800 bg-slatecard p-5">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 id="t_expensesList" class="text-sm font-bold text-amber-400">Expenses Log (Money Paid Out)</h3>
+            <div class="text-xs font-bold text-amber-300">
+              <span id="expTotalUsd"></span> • <span id="expTotalIqd"></span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-700 text-slate-400">
+                <tr>
+                  <th id="t_thExpDate" class="py-2 pr-2">Date</th>
+                  <th id="t_thExpCat" class="py-2 pr-2">Category / Notes</th>
+                  <th id="t_thExpAmt" class="py-2 pr-2">USD / IQD</th>
+                  <th id="t_thExpDel" class="py-2 text-right">Delete</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody" class="divide-y divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: REPORTS (PROFIT & LOSS + MONTHLY / YEARLY / ALL TRANSACTIONS PDF) -->
     <section id="tab-reports" class="hidden space-y-6">
       <div class="rounded-xl border border-slate-800 bg-slatecard p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div>
             <h3 id="t_reportsTitle" class="text-base font-bold text-amber-400">Garage Profit & Loss Report</h3>
-            <p id="t_reportsSub" class="text-xs text-slate-400">Clear profit & loss summary from invoices (Sold) and parts cost (Bought).</p>
+            <p id="t_reportsSub" class="text-xs text-slate-400">Clear profit & loss summary from invoices (Sold) and expenses (Bought).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select id="reportYearSelect" onchange="renderReports()" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white"></select>
@@ -528,7 +586,7 @@
 
           <div class="rounded-xl border border-amber-500/30 bg-slate-900/90 p-4">
             <div class="flex items-center justify-between">
-              <p id="t_repBoughtLabel" class="text-xs font-semibold text-slate-300">Bought (Parts Cost)</p>
+              <p id="t_repBoughtLabel" class="text-xs font-semibold text-slate-300">Bought / Expenses</p>
               <span class="rounded bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-300">OUT</span>
             </div>
             <p id="repBoughtUsd" class="mt-2 text-2xl font-extrabold text-amber-400">$0.00</p>
@@ -558,7 +616,7 @@
                 <tr>
                   <th id="t_repThMonth" class="py-2 pr-3">Month</th>
                   <th id="t_repThSold" class="py-2 pr-3">Sold</th>
-                  <th id="t_repThBought" class="py-2 pr-3">Bought</th>
+                  <th id="t_repThBought" class="py-2 pr-3">Bought / Expenses</th>
                   <th id="t_repThPnl" class="py-2 text-right">Profit / Loss</th>
                 </tr>
               </thead>
@@ -586,6 +644,7 @@
       customers: [],
       transactions: [],
       parts: [],
+      expenses: [],
       fxRate: Number(localStorage.getItem("actros_fx_iqd") || 1310),
       activeProfileCustomerId: null,
       activePreviewTxId: null,
@@ -610,6 +669,7 @@
         tabCustomers: "کڕیارەکان",
         tabLedger: "تۆماری دارایی و پسوولە",
         tabInventory: "کۆگای گەراج و بارە هاتووەکان",
+        tabExpenses: "خەرجییەکان",
         tabReports: "ڕاپۆرتی قازانج و زیان",
         addCustomer: "زیادکردنی کڕیار",
         custNamePh: "ناوی کڕیار یان کۆمپانیا",
@@ -680,7 +740,8 @@
         partMinLabel: "ئاگادارکردنەوەی کەمی کۆگا",
         partLocationPh: "ڕەفە / بەش / کاتی گەیشتنی بار",
         partCostLabel: "تێچوو (USD)",
-        partPriceLabel: "نرخی فرۆشتن (USD)",
+        partPriceLabel: "نرخی فرۆشتن (USD) — ئارەزوومەندانە",
+        partPriceHint: "نرخی فرۆشتن دەتوانێت بە 0.00 بمێنێتەوە تا کاتی فرۆشتن یان دیاریکردنی.",
         savePartBtn: "پاشەکەوتکردنی پارچە",
         inventoryList: "پارچە ماوەکانی گەراج و بارە هاتووەکان",
         partSearchPh: "گەڕان بۆ پارچە یان OEM...",
@@ -689,15 +750,28 @@
         thPartQty: "ژمارە",
         thPartPrice: "نرخ (USD)",
         thPartAdj: "گۆڕین",
+        addExpense: "تۆمارکردنی خەرجی / کڕین",
+        expDateLabel: "بەروار",
+        expCatLabel: "جۆری خەرجی",
+        expCatPh: "کڕینی پارچە، بارهەڵگرتن، کرێ، کارەبا...",
+        expUsdLabel: "بڕ (USD)",
+        expIqdLabel: "بڕ (IQD)",
+        expNotesPh: "وردەکاری ئەوەی پارەت بۆ داوە...",
+        saveExpBtn: "پاشەکەوتکردنی خەرجی",
+        expensesList: "تۆماری خەرجییەکان (پارەی دەرچوو)",
+        thExpDate: "بەروار",
+        thExpCat: "جۆر / تێبینی",
+        thExpAmt: "USD / IQD",
+        thExpDel: "سڕینەوە",
         reportsTitle: "ڕاپۆرتی قازانج و زیانی گەراج",
-        reportsSub: "پوختەی ڕوونی فرۆشراو (پسوولەکان) و کڕدراو (تێچووی پارچەکان) بۆ زانینی قازانج یان زیان.",
+        reportsSub: "پوختەی ڕوونی فرۆشراو (پسوولەکان) و کڕدراو / خەرجی بۆ زانینی قازانج یان زیان.",
         repSoldLabel: "فرۆشراو (پسوولەکان)",
-        repBoughtLabel: "کڕدراو (تێچووی پارچە)",
+        repBoughtLabel: "کڕدراو / خەرجی",
         repNetLabel: "پوختەی قازانج / زیان",
         repBreakdownTitle: "وردەکاری مانگانەی قازانج و زیان",
         repThMonth: "مانگ",
         repThSold: "فرۆشراو",
-        repThBought: "کڕدراو",
+        repThBought: "کڕدراو / خەرجی",
         repThPnl: "قازانج / زیان",
         exportAllTxPdfBtn: "PDF هەموو تۆمارەکان",
         exportMonthlyPdfBtn: "PDF مانگانە",
@@ -725,6 +799,7 @@
         tabCustomers: "Customers",
         tabLedger: "Ledger & Invoices",
         tabInventory: "Garage Inventory & Shipments",
+        tabExpenses: "Expenses",
         tabReports: "Reports",
         addCustomer: "Add Customer",
         custNamePh: "Customer / Fleet Name",
@@ -795,7 +870,8 @@
         partMinLabel: "Low Stock Alert",
         partLocationPh: "Shelf / Bay / Shipment ETA",
         partCostLabel: "Cost (USD)",
-        partPriceLabel: "Sell Price (USD)",
+        partPriceLabel: "Sell Price (USD) — Optional",
+        partPriceHint: "Sell price can remain 0.00 until you decide or quote a price later.",
         savePartBtn: "Save Part",
         inventoryList: "Remaining Garage Stock & Incoming Shipments",
         partSearchPh: "Search part or OEM...",
@@ -804,15 +880,28 @@
         thPartQty: "Qty",
         thPartPrice: "Price (USD)",
         thPartAdj: "Adjust",
+        addExpense: "Record Expense / Purchase",
+        expDateLabel: "Date",
+        expCatLabel: "Category",
+        expCatPh: "Parts Purchase, Shipping, Rent, Electricity...",
+        expUsdLabel: "Amount (USD)",
+        expIqdLabel: "Amount (IQD)",
+        expNotesPh: "What you paid for (e.g., parts bought, freight...)",
+        saveExpBtn: "Save Expense",
+        expensesList: "Expenses Log (Money Paid Out)",
+        thExpDate: "Date",
+        thExpCat: "Category / Notes",
+        thExpAmt: "USD / IQD",
+        thExpDel: "Delete",
         reportsTitle: "Garage Profit & Loss Report",
-        reportsSub: "Clear profit & loss summary from invoices (Sold) and parts cost (Bought).",
+        reportsSub: "Clear profit & loss summary from invoices (Sold) and expenses (Bought).",
         repSoldLabel: "Sold (Invoices)",
-        repBoughtLabel: "Bought (Parts Cost)",
+        repBoughtLabel: "Bought / Expenses",
         repNetLabel: "Net Profit / Loss",
         repBreakdownTitle: "Monthly Profit & Loss Breakdown",
         repThMonth: "Month",
         repThSold: "Sold",
-        repThBought: "Bought",
+        repThBought: "Bought / Expenses",
         repThPnl: "Profit / Loss",
         exportAllTxPdfBtn: "All Transactions PDF",
         exportMonthlyPdfBtn: "Monthly PDF",
@@ -840,6 +929,7 @@
         tabCustomers: "العملاء",
         tabLedger: "الحسابات والفواتير",
         tabInventory: "مخزون الكراج والشحنات",
+        tabExpenses: "المصروفات",
         tabReports: "تقارير الربح والخسارة",
         addCustomer: "إضافة عميل",
         custNamePh: "اسم العميل أو الأسطول",
@@ -910,7 +1000,8 @@
         partMinLabel: "تنبيه انخفاض المخزون",
         partLocationPh: "الرف / القسم / موعد وصول الشحنة",
         partCostLabel: "التكلفة (USD)",
-        partPriceLabel: "سعر البيع (USD)",
+        partPriceLabel: "سعر البيع (USD) — اختياري",
+        partPriceHint: "يمكن ترك سعر البيع 0.00 حتى تحديده أو تسعيره لاحقاً.",
         savePartBtn: "حفظ القطعة",
         inventoryList: "المخزون المتبقي في الكراج والشحنات القادمة",
         partSearchPh: "ابحث عن قطعة أو رقم OEM...",
@@ -919,15 +1010,28 @@
         thPartQty: "الكمية",
         thPartPrice: "السعر (USD)",
         thPartAdj: "تعديل",
+        addExpense: "تسجيل مصروف / مشتريات",
+        expDateLabel: "التاريخ",
+        expCatLabel: "الفئة",
+        expCatPh: "شراء قطع، شحن، إيجار، كهرباء...",
+        expUsdLabel: "المبلغ (USD)",
+        expIqdLabel: "المبلغ (IQD)",
+        expNotesPh: "تفاصيل ما تم دفعه...",
+        saveExpBtn: "حفظ المصروف",
+        expensesList: "سجل المصروفات (المبالغ المدفوعة)",
+        thExpDate: "التاريخ",
+        thExpCat: "الفئة / ملاحظات",
+        thExpAmt: "USD / IQD",
+        thExpDel: "حذف",
         reportsTitle: "تقرير الربح والخسارة للكراج",
-        reportsSub: "ملخص واضح للمباع (الفواتير) والمشترى (تكلفة القطع) لمعرفة الربح أو الخسارة.",
+        reportsSub: "ملخص واضح للمباع (الفواتير) والمشترى / المصروفات لمعرفة الربح أو الخسارة.",
         repSoldLabel: "المباع (الفواتير)",
-        repBoughtLabel: "المشترى (تكلفة القطع)",
+        repBoughtLabel: "المشترى / المصروفات",
         repNetLabel: "صافي الربح / الخسارة",
         repBreakdownTitle: "تفاصيل الربح والخسارة الشهرية",
         repThMonth: "الشهر",
         repThSold: "المباع",
-        repThBought: "المشترى",
+        repThBought: "المشترى / المصروفات",
         repThPnl: "الربح / الخسارة",
         exportAllTxPdfBtn: "PDF جميع القيود",
         exportMonthlyPdfBtn: "PDF شهري",
@@ -955,6 +1059,7 @@
         tabCustomers: "Müşteriler",
         tabLedger: "Defter ve Faturalar",
         tabInventory: "Garaj Stoku ve Sevkiyatlar",
+        tabExpenses: "Giderler",
         tabReports: "Kar / Zarar Raporu",
         addCustomer: "Müşteri Ekle",
         custNamePh: "Müşteri / Filo Adı",
@@ -1025,7 +1130,8 @@
         partMinLabel: "Düşük Stok Uyarısı",
         partLocationPh: "Raf / Bölüm / Sevkiyat Tahmini",
         partCostLabel: "Maliyet (USD)",
-        partPriceLabel: "Satış Fiyatı (USD)",
+        partPriceLabel: "Satış Fiyatı (USD) — Opsiyonel",
+        partPriceHint: "Satış fiyatını sonradan belirlemek isterseniz 0.00 bırakabilirsiniz.",
         savePartBtn: "Parçayı Kaydet",
         inventoryList: "Kalan Garaj Stoku ve Gelen Sevkiyatlar",
         partSearchPh: "Parça veya OEM ara...",
@@ -1034,15 +1140,28 @@
         thPartQty: "Adet",
         thPartPrice: "Fiyat (USD)",
         thPartAdj: "Düzenle",
+        addExpense: "Gider / Alım Kaydet",
+        expDateLabel: "Tarih",
+        expCatLabel: "Kategori",
+        expCatPh: "Parça Alımı, Nakliye, Kira, Elektrik...",
+        expUsdLabel: "Tutar (USD)",
+        expIqdLabel: "Tutar (IQD)",
+        expNotesPh: "Ödeme açıklaması...",
+        saveExpBtn: "Gideri Kaydet",
+        expensesList: "Gider Kayıtları (Ödenen Tutarlar)",
+        thExpDate: "Tarih",
+        thExpCat: "Kategori / Notlar",
+        thExpAmt: "USD / IQD",
+        thExpDel: "Sil",
         reportsTitle: "Garaj Kar / Zarar Raporu",
-        reportsSub: "Satılan (Faturalar) ve Alınan (Parça Maliyeti) ile net kar/zarar özeti.",
+        reportsSub: "Satılan (Faturalar) ve Alınan / Giderler ile net kar/zarar özeti.",
         repSoldLabel: "Satılan (Faturalar)",
-        repBoughtLabel: "Alınan (Parça Maliyeti)",
+        repBoughtLabel: "Alınan / Giderler",
         repNetLabel: "Net Kar / Zarar",
         repBreakdownTitle: "Aylık Kar / Zarar Özeti",
         repThMonth: "Ay",
         repThSold: "Satılan",
-        repThBought: "Alınan",
+        repThBought: "Alınan / Giderler",
         repThPnl: "Kar / Zarar",
         exportAllTxPdfBtn: "Tüm İşlemler PDF",
         exportMonthlyPdfBtn: "Aylık PDF",
@@ -1070,6 +1189,7 @@
         tabCustomers: "Kunden",
         tabLedger: "Buchhaltung & Rechnungen",
         tabInventory: "Werkstattbestand & Lieferungen",
+        tabExpenses: "Ausgaben",
         tabReports: "Gewinn & Verlust",
         addCustomer: "Kunde hinzufügen",
         custNamePh: "Kunden- / Flottenname",
@@ -1140,7 +1260,8 @@
         partMinLabel: "Mindestbestand-Warnung",
         partLocationPh: "Regal / Halle / Liefertermin",
         partCostLabel: "Einkauf (USD)",
-        partPriceLabel: "Verkauf (USD)",
+        partPriceLabel: "Verkauf (USD) — Optional",
+        partPriceHint: "Verkaufspreis kann auf 0.00 bleiben, bis Sie ihn später festlegen.",
         savePartBtn: "Teil speichern",
         inventoryList: "Verbleibender Lagerbestand & Lieferungen",
         partSearchPh: "Teil oder OEM suchen...",
@@ -1149,15 +1270,28 @@
         thPartQty: "Menge",
         thPartPrice: "Preis (USD)",
         thPartAdj: "Anpassen",
+        addExpense: "Ausgabe / Einkauf erfassen",
+        expDateLabel: "Datum",
+        expCatLabel: "Kategorie",
+        expCatPh: "Teileeinkauf, Versand, Miete, Strom...",
+        expUsdLabel: "Betrag (USD)",
+        expIqdLabel: "Betrag (IQD)",
+        expNotesPh: "Wofür wurde bezahlt...",
+        saveExpBtn: "Ausgabe speichern",
+        expensesList: "Ausgabenjournal (Gezahlte Beträge)",
+        thExpDate: "Datum",
+        thExpCat: "Kategorie / Notizen",
+        thExpAmt: "USD / IQD",
+        thExpDel: "Löschen",
         reportsTitle: "Werkstatt Gewinn- & Verlustbericht",
-        reportsSub: "Klare Übersicht aus Verkäufen (Rechnungen) und Einkäufen (Teilekosten).",
+        reportsSub: "Klare Übersicht aus Verkäufen (Rechnungen) und Ausgaben (Einkauf).",
         repSoldLabel: "Verkauft (Rechnungen)",
-        repBoughtLabel: "Gekauft (Teilekosten)",
+        repBoughtLabel: "Gekauft / Ausgaben",
         repNetLabel: "Netto Gewinn / Verlust",
         repBreakdownTitle: "Monatliche Gewinn- & Verlustübersicht",
         repThMonth: "Monat",
         repThSold: "Verkauft",
-        repThBought: "Gekauft",
+        repThBought: "Gekauft / Ausgaben",
         repThPnl: "Gewinn / Verlust",
         exportAllTxPdfBtn: "Alle Buchungen PDF",
         exportMonthlyPdfBtn: "Monats-PDF",
@@ -1488,6 +1622,7 @@
       setText("tabBtn-customers", pack.tabCustomers);
       setText("tabBtn-ledger", pack.tabLedger);
       setText("tabBtn-inventory", pack.tabInventory);
+      setText("tabBtn-expenses", pack.tabExpenses);
       setText("tabBtn-reports", pack.tabReports);
 
       setText("t_addCustomer", pack.addCustomer);
@@ -1561,6 +1696,7 @@
       setPlaceholder("partLocation", pack.partLocationPh);
       setText("t_partCostLabel", pack.partCostLabel);
       setText("t_partPriceLabel", pack.partPriceLabel);
+      setText("t_partPriceHint", pack.partPriceHint);
       setText("t_savePartBtn", pack.savePartBtn);
       setText("t_inventoryList", pack.inventoryList);
       setPlaceholder("partSearch", pack.partSearchPh);
@@ -1569,6 +1705,20 @@
       setText("t_thPartQty", pack.thPartQty);
       setText("t_thPartPrice", pack.thPartPrice);
       setText("t_thPartAdj", pack.thPartAdj);
+
+      setText("t_addExpense", pack.addExpense);
+      setText("t_expDateLabel", pack.expDateLabel);
+      setText("t_expCatLabel", pack.expCatLabel);
+      setPlaceholder("expCategory", pack.expCatPh);
+      setText("t_expUsdLabel", pack.expUsdLabel);
+      setText("t_expIqdLabel", pack.expIqdLabel);
+      setPlaceholder("expNotes", pack.expNotesPh);
+      setText("t_saveExpBtn", pack.saveExpBtn);
+      setText("t_expensesList", pack.expensesList);
+      setText("t_thExpDate", pack.thExpDate);
+      setText("t_thExpCat", pack.thExpCat);
+      setText("t_thExpAmt", pack.thExpAmt);
+      setText("t_thExpDel", pack.thExpDel);
 
       setText("t_reportsTitle", pack.reportsTitle);
       setText("t_reportsSub", pack.reportsSub);
@@ -1592,6 +1742,7 @@
       localStorage.setItem("actros_lang", lang);
       applyTranslations(lang);
       renderTransactions();
+      renderExpenses();
       populateCustomerSelect();
       renderInvoicePartRows();
       renderReports();
@@ -1691,6 +1842,16 @@
     function syncIqdToUsd() {
       const iqd = Number(document.getElementById("txIqd").value || 0);
       document.getElementById("txUsd").value = (iqd / state.fxRate).toFixed(2);
+    }
+
+    function syncExpUsdToIqd() {
+      const usd = Number(document.getElementById("expUsd").value || 0);
+      document.getElementById("expIqd").value = Math.round(usd * state.fxRate);
+    }
+
+    function syncExpIqdToUsd() {
+      const iqd = Number(document.getElementById("expIqd").value || 0);
+      document.getElementById("expUsd").value = (iqd / state.fxRate).toFixed(2);
     }
 
     function onTxTypeChange() {
@@ -1878,7 +2039,7 @@
     }
 
     function switchTab(tabName) {
-      for (const name of ["customers", "ledger", "inventory", "reports"]) {
+      for (const name of ["customers", "ledger", "inventory", "expenses", "reports"]) {
         document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
         const btn = document.getElementById("tabBtn-" + name);
         if (name === tabName) {
@@ -1888,6 +2049,7 @@
         }
       }
       if (tabName === "reports") renderReports();
+      if (tabName === "expenses") renderExpenses();
     }
 
     async function handleSignIn(e) {
@@ -1922,6 +2084,8 @@
       document.getElementById("portalView").classList.remove("hidden");
       document.getElementById("signOutBtn").classList.remove("hidden");
       document.getElementById("fxRateInput").value = state.fxRate;
+      const expDateEl = document.getElementById("expDate");
+      if (expDateEl && !expDateEl.value) expDateEl.value = toDateInputValue(new Date());
       const savedLang = localStorage.getItem("actros_lang") || document.getElementById("langSelect").value || "ku";
       document.getElementById("langSelect").value = savedLang;
       applyTranslations(savedLang);
@@ -1937,7 +2101,11 @@
         db.from("garage_parts").select("*").order("updated_at", { ascending: false })
       ]);
       if (!cRes.error) state.customers = cRes.data || [];
-      if (!tRes.error) state.transactions = tRes.data || [];
+      if (!tRes.error) {
+        const allTx = tRes.data || [];
+        state.transactions = allTx.filter(t => t.entry_type !== "expense");
+        state.expenses = allTx.filter(t => t.entry_type === "expense");
+      }
       if (!pRes.error) state.parts = pRes.data || [];
       document.getElementById("txInvoiceNo").value = generateNextInvoiceNo();
       populateReportYears();
@@ -1951,6 +2119,7 @@
       renderInvoicePartRows();
       renderTransactions();
       renderParts();
+      renderExpenses();
       renderReports();
     }
 
@@ -1992,8 +2161,9 @@
         const d = raw ? new Date(raw) : null;
         if (d && !Number.isNaN(d.getTime())) years.add(String(d.getFullYear()));
       }
-      for (const p of state.parts) {
-        const d = p.updated_at ? new Date(p.updated_at) : null;
+      for (const exp of state.expenses) {
+        const raw = getTxDateSource(exp);
+        const d = raw ? new Date(raw) : null;
         if (d && !Number.isNaN(d.getTime())) years.add(String(d.getFullYear()));
       }
       const prev = sel.value;
@@ -2048,14 +2218,13 @@
         monthly[mIdx].soldIqd += Number(tx.amount_iqd || 0);
       }
 
-      for (const p of state.parts) {
-        const d = p.updated_at ? new Date(p.updated_at) : new Date();
+      for (const exp of state.expenses) {
+        const d = new Date(getTxDateSource(exp) || 0);
         if (Number.isNaN(d.getTime())) continue;
         if (String(d.getFullYear()) !== yearStr) continue;
         const mIdx = d.getMonth();
-        const costUsd = (Number(p.unit_cost_usd) || 0) * (Number(p.quantity) || 0);
-        monthly[mIdx].boughtUsd += costUsd;
-        monthly[mIdx].boughtIqd += Math.round(costUsd * state.fxRate);
+        monthly[mIdx].boughtUsd += Number(exp.amount_usd || 0);
+        monthly[mIdx].boughtIqd += Number(exp.amount_iqd || 0);
       }
 
       const yearTotals = monthly.reduce((acc, m) => {
@@ -2154,6 +2323,80 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="4" class="py-4 text-center text-slate-400">—</td></tr>`;
+    }
+
+    async function addExpense(e) {
+      e.preventDefault();
+      if (!db) return;
+      const expDate = document.getElementById("expDate").value || toDateInputValue(new Date());
+      const category = document.getElementById("expCategory").value.trim();
+      const notesRaw = document.getElementById("expNotes").value.trim();
+      const combinedNotes = [category, notesRaw].filter(Boolean).join(" — ") || null;
+
+      const payload = {
+        invoice_no: "EXP-" + Date.now().toString().slice(-6),
+        customer_id: null,
+        entry_type: "expense",
+        status: "Paid",
+        amount_usd: Number(document.getElementById("expUsd").value || 0),
+        amount_iqd: Math.round(Number(document.getElementById("expIqd").value || 0)),
+        payment_method: document.getElementById("expMethod").value.trim() || null,
+        notes: combinedNotes,
+        tx_date: expDate
+      };
+
+      let { error } = await db.from("transactions").insert(payload);
+      if (error && /tx_date/i.test(error.message || "")) {
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.tx_date;
+        const res = await db.from("transactions").insert(fallbackPayload);
+        error = res.error;
+      }
+      if (error) return alert(error.message);
+
+      document.getElementById("expCategory").value = "";
+      document.getElementById("expNotes").value = "";
+      document.getElementById("expUsd").value = "0.00";
+      document.getElementById("expIqd").value = "0";
+      await loadAllData();
+    }
+
+    async function deleteExpense(id) {
+      if (!db || !confirm("Delete this expense entry?")) return;
+      const { error } = await db.from("transactions").delete().eq("id", id);
+      if (error) return alert(error.message);
+      await loadAllData();
+    }
+
+    function renderExpenses() {
+      const tbody = document.getElementById("expensesTableBody");
+      if (!tbody) return;
+
+      let totalUsd = 0;
+      let totalIqd = 0;
+      for (const exp of state.expenses) {
+        totalUsd += Number(exp.amount_usd || 0);
+        totalIqd += Number(exp.amount_iqd || 0);
+      }
+      setText("expTotalUsd", formatUsd(totalUsd));
+      setText("expTotalIqd", formatIqd(totalIqd));
+
+      tbody.innerHTML = state.expenses.map(exp => `
+        <tr>
+          <td class="py-2 pr-2 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(formatDateDMY(getTxDateSource(exp)))}</td>
+          <td class="py-2 pr-2">
+            <div class="font-semibold text-white">${escapeHtml(exp.notes || "—")}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(exp.payment_method || "")}</div>
+          </td>
+          <td class="py-2 pr-2">
+            <div class="font-bold text-amber-300">${formatUsd(exp.amount_usd)}</div>
+            <div class="text-[11px] text-slate-400">${formatIqd(exp.amount_iqd)}</div>
+          </td>
+          <td class="py-2 text-right">
+            <button type="button" onclick="deleteExpense('${exp.id}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="py-4 text-center text-slate-400">—</td></tr>`;
     }
 
     function buildAllTransactionsReportHtml() {
@@ -3281,6 +3524,7 @@
       const { error } = await db.from("garage_parts").insert(payload);
       if (error) return alert(error.message);
       e.target.reset();
+      document.getElementById("partPrice").value = "0.00";
       await loadAllData();
     }
 
@@ -3368,6 +3612,7 @@
       const tbody = document.getElementById("partsTableBody");
       tbody.innerHTML = rows.map(p => {
         const low = Number(p.quantity) <= Number(p.min_threshold);
+        const sellVal = Number(p.unit_price_usd || 0);
         return `
           <tr>
             <td class="py-2 pr-2">
@@ -3379,7 +3624,7 @@
               <div class="text-[11px] text-slate-400">${escapeHtml(p.location || "-")}</div>
             </td>
             <td class="py-2 pr-2 font-bold ${low ? "text-rose-400" : "text-emerald-400"}">${Number(p.quantity)}</td>
-            <td class="py-2 pr-2 text-slate-200">${formatUsd(p.unit_price_usd)}</td>
+            <td class="py-2 pr-2 text-slate-200">${sellVal > 0 ? formatUsd(sellVal) : `<span class="text-slate-400">${formatUsd(0)}</span>`}</td>
             <td class="py-2 text-right space-x-1">
               <button type="button" onclick="openEditPart('${p.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
               <button type="button" onclick="adjustQty('${p.id}', -1)" class="rounded bg-slate-800 px-2 py-1 text-white hover:bg-slate-700">-</button>
@@ -3610,7 +3855,7 @@
             <input id="editPartCost" type="number" step="0.01" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           </div>
           <div>
-            <label class="mb-1 block text-xs text-slate-300">Sell Price (USD)</label>
+            <label class="mb-1 block text-xs text-slate-300">Sell Price (USD) — Optional</label>
             <input id="editPartPrice" type="number" step="0.01" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           </div>
         </div>
