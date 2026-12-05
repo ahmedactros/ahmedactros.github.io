@@ -178,6 +178,7 @@
       <button onclick="switchTab('customers')" id="tabBtn-customers" class="rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950">Customers</button>
       <button onclick="switchTab('ledger')" id="tabBtn-ledger" class="rounded-lg border border-slate-700 bg-slatecard px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500">Ledger & Invoices</button>
       <button onclick="switchTab('inventory')" id="tabBtn-inventory" class="rounded-lg border border-slate-700 bg-slatecard px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500">Garage Inventory & Shipments</button>
+      <button onclick="switchTab('reports')" id="tabBtn-reports" class="rounded-lg border border-slate-700 bg-slatecard px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500">Reports</button>
     </nav>
 
     <!-- TAB 1: CUSTOMERS -->
@@ -223,6 +224,9 @@
             <p id="profSummaryIqd" class="text-xs text-slate-300"></p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="editProfileCustBtn" type="button" class="rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">
+              Edit Customer
+            </button>
             <button id="downloadStatementBtn" type="button" class="rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">
               هەناردنی کۆنووسی هەژمار (PDF)
             </button>
@@ -451,6 +455,70 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 4: REPORTS (YEARLY & MONTHLY SOLD VS BOUGHT) -->
+    <section id="tab-reports" class="hidden space-y-6">
+      <div class="rounded-xl border border-slate-800 bg-slatecard p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h3 id="t_reportsTitle" class="text-base font-bold text-amber-400">Yearly & Monthly Garage Report (Sold vs. Bought)</h3>
+            <p id="t_reportsSub" class="text-xs text-slate-400">Sold sums invoices in the selected period; Bought sums garage parts cost × quantity.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="reportYearSelect" onchange="renderReports()" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white"></select>
+            <select id="reportMonthSelect" onchange="renderReports()" class="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white">
+              <option value="all">All Months (Yearly)</option>
+              <option value="01">01 - Jan</option>
+              <option value="02">02 - Feb</option>
+              <option value="03">03 - Mar</option>
+              <option value="04">04 - Apr</option>
+              <option value="05">05 - May</option>
+              <option value="06">06 - Jun</option>
+              <option value="07">07 - Jul</option>
+              <option value="08">08 - Aug</option>
+              <option value="09">09 - Sep</option>
+              <option value="10">10 - Oct</option>
+              <option value="11">11 - Nov</option>
+              <option value="12">12 - Dec</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+            <p id="t_repSoldLabel" class="text-xs text-slate-400">Total Sold (Invoices)</p>
+            <p id="repSoldUsd" class="mt-1 text-xl font-bold text-emerald-400">$0.00</p>
+            <p id="repSoldIqd" class="text-xs text-slate-400">0 IQD</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+            <p id="t_repBoughtLabel" class="text-xs text-slate-400">Total Bought (Parts Cost)</p>
+            <p id="repBoughtUsd" class="mt-1 text-xl font-bold text-amber-400">$0.00</p>
+            <p id="repBoughtIqd" class="text-xs text-slate-400">0 IQD</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+            <p id="t_repNetLabel" class="text-xs text-slate-400">Difference (Sold − Bought)</p>
+            <p id="repNetUsd" class="mt-1 text-xl font-bold text-white">$0.00</p>
+            <p id="repNetIqd" class="text-xs text-slate-400">0 IQD</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b border-slate-700 text-slate-400">
+              <tr>
+                <th id="t_repThMonth" class="py-2 pr-3">Month</th>
+                <th id="t_repThSoldUsd" class="py-2 pr-3">Sold (USD)</th>
+                <th id="t_repThSoldIqd" class="py-2 pr-3">Sold (IQD)</th>
+                <th id="t_repThBoughtUsd" class="py-2 pr-3">Bought (USD)</th>
+                <th id="t_repThBoughtIqd" class="py-2 pr-3">Bought (IQD)</th>
+                <th id="t_repThNetUsd" class="py-2 text-right">Net (USD)</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyReportBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Dedicated Print / PDF Container -->
@@ -490,6 +558,7 @@
         tabCustomers: "کڕیارەکان",
         tabLedger: "تۆماری دارایی و پسوولە",
         tabInventory: "کۆگای گەراج و بارە هاتووەکان",
+        tabReports: "ڕاپۆرتی ساڵانە و مانگانە",
         addCustomer: "زیادکردنی کڕیار",
         custNamePh: "ناوی کڕیار یان کۆمپانیا",
         custPhonePh: "تەلەفۆن (+964...)",
@@ -563,7 +632,18 @@
         thPartLoc: "دۆخ / شوێن",
         thPartQty: "ژمارە",
         thPartPrice: "نرخ (USD)",
-        thPartAdj: "گۆڕین"
+        thPartAdj: "گۆڕین",
+        reportsTitle: "ڕاپۆرتی ساڵانە و مانگانەی گەراج (فرۆشراو بەرامبەر کڕدراو)",
+        reportsSub: "فرۆشراو کۆی پسوولەکان دەگرێتەوە؛ کڕدراو تێچووی پارچەکانی گەراج × ژمارە دەگرێتەوە.",
+        repSoldLabel: "کۆی فرۆشراو (پسوولەکان)",
+        repBoughtLabel: "کۆی کڕدراو (تێچووی پارچە)",
+        repNetLabel: "جیاوازی (فرۆشراو − کڕدراو)",
+        repThMonth: "مانگ",
+        repThSoldUsd: "فرۆشراو (USD)",
+        repThSoldIqd: "فرۆشراو (IQD)",
+        repThBoughtUsd: "کڕدراو (USD)",
+        repThBoughtIqd: "کڕدراو (IQD)",
+        repThNetUsd: "جیاوازی (USD)"
       },
       en: {
         dir: "ltr",
@@ -580,6 +660,7 @@
         tabCustomers: "Customers",
         tabLedger: "Ledger & Invoices",
         tabInventory: "Garage Inventory & Shipments",
+        tabReports: "Reports",
         addCustomer: "Add Customer",
         custNamePh: "Customer / Fleet Name",
         custPhonePh: "Phone (+964...)",
@@ -653,7 +734,18 @@
         thPartLoc: "Status / Location",
         thPartQty: "Qty",
         thPartPrice: "Price (USD)",
-        thPartAdj: "Adjust"
+        thPartAdj: "Adjust",
+        reportsTitle: "Yearly & Monthly Garage Report (Sold vs. Bought)",
+        reportsSub: "Sold sums invoices in the selected period; Bought sums garage parts cost × quantity.",
+        repSoldLabel: "Total Sold (Invoices)",
+        repBoughtLabel: "Total Bought (Parts Cost)",
+        repNetLabel: "Difference (Sold − Bought)",
+        repThMonth: "Month",
+        repThSoldUsd: "Sold (USD)",
+        repThSoldIqd: "Sold (IQD)",
+        repThBoughtUsd: "Bought (USD)",
+        repThBoughtIqd: "Bought (IQD)",
+        repThNetUsd: "Net (USD)"
       },
       ar: {
         dir: "rtl",
@@ -670,6 +762,7 @@
         tabCustomers: "العملاء",
         tabLedger: "الحسابات والفواتير",
         tabInventory: "مخزون الكراج والشحنات",
+        tabReports: "التقارير السنوية والشهرية",
         addCustomer: "إضافة عميل",
         custNamePh: "اسم العميل أو الأسطول",
         custPhonePh: "الهاتف (+964...)",
@@ -743,7 +836,18 @@
         thPartLoc: "الحالة / الموقع",
         thPartQty: "الكمية",
         thPartPrice: "السعر (USD)",
-        thPartAdj: "تعديل"
+        thPartAdj: "تعديل",
+        reportsTitle: "تقرير الكراج السنوي والشهري (المباع مقابل المشترى)",
+        reportsSub: "المباع يجمع الفواتير في الفترة المحددة؛ المشترى يجمع تكلفة القطع × الكمية.",
+        repSoldLabel: "إجمالي المباع (الفواتير)",
+        repBoughtLabel: "إجمالي المشترى (تكلفة القطع)",
+        repNetLabel: "الفرق (المباع − المشترى)",
+        repThMonth: "الشهر",
+        repThSoldUsd: "المباع (USD)",
+        repThSoldIqd: "المباع (IQD)",
+        repThBoughtUsd: "المشترى (USD)",
+        repThBoughtIqd: "المشترى (IQD)",
+        repThNetUsd: "الصافي (USD)"
       },
       tr: {
         dir: "ltr",
@@ -760,6 +864,7 @@
         tabCustomers: "Müşteriler",
         tabLedger: "Defter ve Faturalar",
         tabInventory: "Garaj Stoku ve Sevkiyatlar",
+        tabReports: "Raporlar",
         addCustomer: "Müşteri Ekle",
         custNamePh: "Müşteri / Filo Adı",
         custPhonePh: "Telefon (+964...)",
@@ -833,7 +938,18 @@
         thPartLoc: "Durum / Konum",
         thPartQty: "Adet",
         thPartPrice: "Fiyat (USD)",
-        thPartAdj: "Düzenle"
+        thPartAdj: "Düzenle",
+        reportsTitle: "Yıllık ve Aylık Garaj Raporu (Satılan / Alınan)",
+        reportsSub: "Satılan seçili dönemdeki faturaları toplar; Alınan parça maliyeti × adedi toplar.",
+        repSoldLabel: "Toplam Satılan (Faturalar)",
+        repBoughtLabel: "Toplam Alınan (Parça Maliyeti)",
+        repNetLabel: "Fark (Satılan − Alınan)",
+        repThMonth: "Ay",
+        repThSoldUsd: "Satılan (USD)",
+        repThSoldIqd: "Satılan (IQD)",
+        repThBoughtUsd: "Alınan (USD)",
+        repThBoughtIqd: "Alınan (IQD)",
+        repThNetUsd: "Net (USD)"
       },
       de: {
         dir: "ltr",
@@ -850,6 +966,7 @@
         tabCustomers: "Kunden",
         tabLedger: "Buchhaltung & Rechnungen",
         tabInventory: "Werkstattbestand & Lieferungen",
+        tabReports: "Berichte",
         addCustomer: "Kunde hinzufügen",
         custNamePh: "Kunden- / Flottenname",
         custPhonePh: "Telefon (+964...)",
@@ -923,7 +1040,18 @@
         thPartLoc: "Status / Lagerort",
         thPartQty: "Menge",
         thPartPrice: "Preis (USD)",
-        thPartAdj: "Anpassen"
+        thPartAdj: "Anpassen",
+        reportsTitle: "Jährlicher & Monatlicher Werkstattbericht (Verkauft vs. Gekauft)",
+        reportsSub: "Verkauft summiert Rechnungen im Zeitraum; Gekauft summiert Teilekosten × Menge.",
+        repSoldLabel: "Gesamt Verkauft (Rechnungen)",
+        repBoughtLabel: "Gesamt Gekauft (Teilekosten)",
+        repNetLabel: "Differenz (Verkauft − Gekauft)",
+        repThMonth: "Monat",
+        repThSoldUsd: "Verkauft (USD)",
+        repThSoldIqd: "Verkauft (IQD)",
+        repThBoughtUsd: "Gekauft (USD)",
+        repThBoughtIqd: "Gekauft (IQD)",
+        repThNetUsd: "Netto (USD)"
       }
     };
 
@@ -1131,6 +1259,24 @@
       if (el && val !== undefined) el.placeholder = val;
     }
 
+    function isolateMixedBidi(text) {
+      return `\u2068${String(text ?? "")}\u2069`;
+    }
+
+    function getTxDateSource(tx) {
+      return tx?.tx_date || tx?.created_at || null;
+    }
+
+    function toDateInputValue(dateVal) {
+      if (!dateVal) return new Date().toISOString().slice(0, 10);
+      if (typeof dateVal === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateVal.trim())) {
+        return dateVal.trim();
+      }
+      const d = new Date(dateVal);
+      if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
+      return d.toISOString().slice(0, 10);
+    }
+
     function applyTranslations(lang) {
       const pack = I18N[lang] || I18N.ku;
       document.documentElement.lang = lang;
@@ -1151,6 +1297,7 @@
       setText("tabBtn-customers", pack.tabCustomers);
       setText("tabBtn-ledger", pack.tabLedger);
       setText("tabBtn-inventory", pack.tabInventory);
+      setText("tabBtn-reports", pack.tabReports);
 
       setText("t_addCustomer", pack.addCustomer);
       setPlaceholder("custName", pack.custNamePh);
@@ -1229,6 +1376,18 @@
       setText("t_thPartQty", pack.thPartQty);
       setText("t_thPartPrice", pack.thPartPrice);
       setText("t_thPartAdj", pack.thPartAdj);
+
+      setText("t_reportsTitle", pack.reportsTitle);
+      setText("t_reportsSub", pack.reportsSub);
+      setText("t_repSoldLabel", pack.repSoldLabel);
+      setText("t_repBoughtLabel", pack.repBoughtLabel);
+      setText("t_repNetLabel", pack.repNetLabel);
+      setText("t_repThMonth", pack.repThMonth);
+      setText("t_repThSoldUsd", pack.repThSoldUsd);
+      setText("t_repThSoldIqd", pack.repThSoldIqd);
+      setText("t_repThBoughtUsd", pack.repThBoughtUsd);
+      setText("t_repThBoughtIqd", pack.repThBoughtIqd);
+      setText("t_repThNetUsd", pack.repThNetUsd);
     }
 
     function setLanguage(lang) {
@@ -1236,6 +1395,7 @@
       applyTranslations(lang);
       renderTransactions();
       populateCustomerSelect();
+      renderReports();
       if (state.activePreviewTxId) {
         selectInvoiceForPreview(state.activePreviewTxId);
       } else {
@@ -1270,6 +1430,10 @@
     }
 
     function formatDateDMY(dateVal) {
+      if (typeof dateVal === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateVal.trim())) {
+        const [yyyy, mm, dd] = dateVal.trim().split("-");
+        return `${dd}/${mm}/${yyyy}`;
+      }
       const d = dateVal ? new Date(dateVal) : new Date();
       if (Number.isNaN(d.getTime())) return String(dateVal || "");
       const dd = String(d.getDate()).padStart(2, "0");
@@ -1340,7 +1504,7 @@
     }
 
     function switchTab(tabName) {
-      for (const name of ["customers", "ledger", "inventory"]) {
+      for (const name of ["customers", "ledger", "inventory", "reports"]) {
         document.getElementById("tab-" + name).classList.toggle("hidden", name !== tabName);
         const btn = document.getElementById("tabBtn-" + name);
         if (name === tabName) {
@@ -1349,6 +1513,7 @@
           btn.className = "rounded-lg border border-slate-700 bg-slatecard px-4 py-2 text-xs font-semibold text-slate-200 hover:border-amber-500";
         }
       }
+      if (tabName === "reports") renderReports();
     }
 
     async function handleSignIn(e) {
@@ -1400,6 +1565,7 @@
       if (!tRes.error) state.transactions = tRes.data || [];
       if (!pRes.error) state.parts = pRes.data || [];
       document.getElementById("txInvoiceNo").value = generateNextInvoiceNo();
+      populateReportYears();
       renderAll();
     }
 
@@ -1409,6 +1575,7 @@
       populateCustomerSelect();
       renderTransactions();
       renderParts();
+      renderReports();
     }
 
     function renderKpis() {
@@ -1438,6 +1605,104 @@
       document.getElementById("kpiPartsUnits").textContent = String(totalUnits);
     }
 
+    function populateReportYears() {
+      const sel = document.getElementById("reportYearSelect");
+      if (!sel) return;
+      const years = new Set([String(new Date().getFullYear())]);
+      for (const tx of state.transactions) {
+        const raw = getTxDateSource(tx);
+        const d = raw ? new Date(raw) : null;
+        if (d && !Number.isNaN(d.getTime())) years.add(String(d.getFullYear()));
+      }
+      for (const p of state.parts) {
+        const d = p.updated_at ? new Date(p.updated_at) : null;
+        if (d && !Number.isNaN(d.getTime())) years.add(String(d.getFullYear()));
+      }
+      const prev = sel.value;
+      const sorted = Array.from(years).sort((a, b) => Number(b) - Number(a));
+      sel.innerHTML = sorted.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join("");
+      if (prev && sorted.includes(prev)) sel.value = prev;
+    }
+
+    function renderReports() {
+      const yearSel = document.getElementById("reportYearSelect");
+      const monthSel = document.getElementById("reportMonthSelect");
+      const body = document.getElementById("monthlyReportBody");
+      if (!yearSel || !monthSel || !body) return;
+
+      const selectedYear = yearSel.value || String(new Date().getFullYear());
+      const selectedMonth = monthSel.value || "all";
+
+      const monthly = Array.from({ length: 12 }, (_, idx) => ({
+        monthNum: String(idx + 1).padStart(2, "0"),
+        soldUsd: 0,
+        soldIqd: 0,
+        boughtUsd: 0,
+        boughtIqd: 0
+      }));
+
+      for (const tx of state.transactions) {
+        if (tx.entry_type !== "invoice") continue;
+        const d = new Date(getTxDateSource(tx) || 0);
+        if (Number.isNaN(d.getTime())) continue;
+        if (String(d.getFullYear()) !== selectedYear) continue;
+        const mIdx = d.getMonth();
+        monthly[mIdx].soldUsd += Number(tx.amount_usd || 0);
+        monthly[mIdx].soldIqd += Number(tx.amount_iqd || 0);
+      }
+
+      for (const p of state.parts) {
+        const d = p.updated_at ? new Date(p.updated_at) : new Date();
+        if (Number.isNaN(d.getTime())) continue;
+        if (String(d.getFullYear()) !== selectedYear) continue;
+        const mIdx = d.getMonth();
+        const costUsd = (Number(p.unit_cost_usd) || 0) * (Number(p.quantity) || 0);
+        monthly[mIdx].boughtUsd += costUsd;
+        monthly[mIdx].boughtIqd += Math.round(costUsd * state.fxRate);
+      }
+
+      const filteredRows = selectedMonth === "all"
+        ? monthly
+        : monthly.filter(m => m.monthNum === selectedMonth);
+
+      let totalSoldUsd = 0, totalSoldIqd = 0, totalBoughtUsd = 0, totalBoughtIqd = 0;
+      for (const r of filteredRows) {
+        totalSoldUsd += r.soldUsd;
+        totalSoldIqd += r.soldIqd;
+        totalBoughtUsd += r.boughtUsd;
+        totalBoughtIqd += r.boughtIqd;
+      }
+
+      const netUsd = totalSoldUsd - totalBoughtUsd;
+      const netIqd = totalSoldIqd - totalBoughtIqd;
+
+      setText("repSoldUsd", formatUsd(totalSoldUsd));
+      setText("repSoldIqd", formatIqd(totalSoldIqd));
+      setText("repBoughtUsd", formatUsd(totalBoughtUsd));
+      setText("repBoughtIqd", formatIqd(totalBoughtIqd));
+
+      const netUsdEl = document.getElementById("repNetUsd");
+      if (netUsdEl) {
+        netUsdEl.textContent = formatUsd(netUsd);
+        netUsdEl.className = `mt-1 text-xl font-bold ${netUsd >= 0 ? "text-emerald-400" : "text-rose-400"}`;
+      }
+      setText("repNetIqd", formatIqd(netIqd));
+
+      body.innerHTML = filteredRows.map(r => {
+        const rowNet = r.soldUsd - r.boughtUsd;
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-mono font-semibold text-amber-300">${escapeHtml(`${selectedYear}-${r.monthNum}`)}</td>
+            <td class="py-2 pr-3 text-emerald-300 font-semibold">${formatUsd(r.soldUsd)}</td>
+            <td class="py-2 pr-3 text-slate-300">${formatIqd(r.soldIqd)}</td>
+            <td class="py-2 pr-3 text-amber-300">${formatUsd(r.boughtUsd)}</td>
+            <td class="py-2 pr-3 text-slate-300">${formatIqd(r.boughtIqd)}</td>
+            <td class="py-2 text-right font-bold ${rowNet >= 0 ? "text-emerald-400" : "text-rose-400"}">${formatUsd(rowNet)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     async function addCustomer(e) {
       e.preventDefault();
       if (!db) return;
@@ -1451,6 +1716,47 @@
       if (error) return alert(error.message);
       e.target.reset();
       await loadAllData();
+    }
+
+    function openEditCustomer(id) {
+      const cust = state.customers.find(c => c.id === id);
+      const modal = document.getElementById("editCustomerModal");
+      if (!cust || !modal) return;
+
+      document.getElementById("editCustId").value = cust.id;
+      document.getElementById("editCustName").value = cust.full_name || "";
+      document.getElementById("editCustPhone").value = cust.phone || "";
+      document.getElementById("editCustRegion").value = cust.city_region || "";
+      document.getElementById("editCustNotes").value = cust.truck_notes || "";
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeEditCustomerModal() {
+      const modal = document.getElementById("editCustomerModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function saveEditedCustomer(e) {
+      e.preventDefault();
+      if (!db) return;
+      const id = document.getElementById("editCustId").value;
+      const payload = {
+        full_name: document.getElementById("editCustName").value.trim(),
+        phone: document.getElementById("editCustPhone").value.trim() || null,
+        city_region: document.getElementById("editCustRegion").value.trim() || null,
+        truck_notes: document.getElementById("editCustNotes").value.trim() || null
+      };
+      const { error } = await db.from("customers").update(payload).eq("id", id);
+      if (error) return alert(error.message);
+      closeEditCustomerModal();
+      await loadAllData();
+      if (state.activeProfileCustomerId === id && !document.getElementById("customerProfilePanel")?.classList.contains("hidden")) {
+        openCustomerProfile(id);
+      }
     }
 
     async function deleteCustomer(id) {
@@ -1474,8 +1780,9 @@
           <td class="py-2 pr-3 text-slate-300">${escapeHtml(c.phone || "-")}</td>
           <td class="py-2 pr-3 text-slate-300">${escapeHtml(c.city_region || "-")}</td>
           <td class="py-2 pr-3 text-slate-400">${escapeHtml(c.truck_notes || "-")}</td>
-          <td class="py-2 text-right">
-            <button onclick="deleteCustomer('${c.id}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>
+          <td class="py-2 text-right space-x-1">
+            <button type="button" onclick="openEditCustomer('${c.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
+            <button type="button" onclick="deleteCustomer('${c.id}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>
           </td>
         </tr>
       `).join("") || `<tr><td colspan="5" class="py-4 text-center text-slate-400">—</td></tr>`;
@@ -1520,13 +1827,18 @@
       const docPack = getDocPack(lang);
       const cust = state.customers.find(c => c.id === tx.customer_id);
       document.getElementById("invPreviewNo").textContent = tx.invoice_no;
-      document.getElementById("invPreviewDate").textContent = formatDateDMY(tx.created_at);
+      document.getElementById("invPreviewDate").textContent = formatDateDMY(getTxDateSource(tx));
       document.getElementById("invPreviewStatus").textContent = `${translateTypeByLang(tx.entry_type, lang)} • ${translateStatusByLang(tx.status, lang)}`;
       document.getElementById("invPreviewCustomer").textContent = cust ? cust.full_name : docPack.walkInCustomer;
       document.getElementById("invPreviewPhone").textContent = cust?.phone || "";
       document.getElementById("invPreviewUsd").textContent = formatUsd(tx.amount_usd);
       document.getElementById("invPreviewIqd").textContent = formatIqd(tx.amount_iqd);
-      document.getElementById("invPreviewNotes").textContent = [tx.payment_method, tx.notes].filter(Boolean).join(" — ") || "—";
+      const notesRaw = [tx.payment_method, tx.notes].filter(Boolean).join(" — ") || "—";
+      const notesEl = document.getElementById("invPreviewNotes");
+      if (notesEl) {
+        notesEl.style.unicodeBidi = "isolate";
+        notesEl.textContent = isolateMixedBidi(notesRaw);
+      }
     }
 
     function renderTransactions() {
@@ -1589,6 +1901,9 @@
       setText("profSummaryUsd", `${docPack.typeInvoice}: ${formatUsd(billedUsd)} | ${docPack.totalPaid} ${formatUsd(paidUsd)} | ${docPack.totalRemaining} ${formatUsd(balanceUsd)}`);
       setText("profSummaryIqd", `${docPack.typeInvoice}: ${formatIqd(billedIqd)} | ${docPack.totalPaid} ${formatIqd(paidIqd)} | ${docPack.totalRemaining} ${formatIqd(balanceIqd)}`);
 
+      const editCustBtn = document.getElementById("editProfileCustBtn");
+      if (editCustBtn) editCustBtn.onclick = () => openEditCustomer(cust.id);
+
       const dlBtn = document.getElementById("downloadStatementBtn");
       if (dlBtn) dlBtn.onclick = () => downloadCustomerStatementPdf(cust.id);
 
@@ -1601,7 +1916,7 @@
       body.innerHTML = entries.map(tx => `
         <tr>
           <td class="py-2 pr-2 font-mono font-semibold text-amber-700">${escapeHtml(tx.invoice_no)}</td>
-          <td class="py-2 pr-2 text-slate-700">${escapeHtml(formatDateDMY(tx.created_at))}</td>
+          <td class="py-2 pr-2 text-slate-700">${escapeHtml(formatDateDMY(getTxDateSource(tx)))}</td>
           <td class="py-2 pr-2 text-slate-800">${escapeHtml(translateTypeByLang(tx.entry_type, lang))}</td>
           <td class="py-2 pr-2 font-semibold text-slate-900">${formatUsd(tx.amount_usd)} / ${formatIqd(tx.amount_iqd)}</td>
           <td class="py-2 pr-2 text-slate-700">${escapeHtml(translateStatusByLang(tx.status, lang))}</td>
@@ -1942,7 +2257,7 @@
       const entries = state.transactions
         .filter(t => t.customer_id === customerId)
         .slice()
-        .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+        .sort((a, b) => new Date(getTxDateSource(a) || 0) - new Date(getTxDateSource(b) || 0));
 
       const todayObj = new Date();
       const todayStr = formatDateDMY(todayObj);
@@ -1975,12 +2290,12 @@
         const typeLabel = translateTypeByLang(tx.entry_type, lang);
         const memoText = tx.notes || tx.payment_method || (tx.invoice_no ? `${docPack.invoiceTitle}: ${tx.invoice_no}` : "—");
         const amountIqdText = formatIqdNumber(tx.amount_iqd);
-        const dateText = formatDateDMY(tx.created_at);
+        const dateText = formatDateDMY(getTxDateSource(tx));
         return `
           <tr>
             <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;">${escapeHtml(dateText)}</td>
             <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:center;white-space:nowrap;font-weight:700;">${escapeHtml(typeLabel)}</td>
-            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:${startAlign};">${escapeHtml(memoText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:${startAlign};unicode-bidi:isolate;">${escapeHtml(isolateMixedBidi(memoText))}</td>
             <td style="border:1px solid #cbd5e1;padding:5px 8px;text-align:${endAlign};white-space:nowrap;font-weight:700;">${escapeHtml(amountIqdText)}</td>
           </tr>
         `;
@@ -2085,7 +2400,7 @@
       const custPhone = document.getElementById("invPreviewPhone")?.textContent?.trim() || "";
       const usdTotal = document.getElementById("invPreviewUsd")?.textContent?.trim() || "$0.00";
       const iqdTotal = document.getElementById("invPreviewIqd")?.textContent?.trim() || "0 IQD";
-      const notes = document.getElementById("invPreviewNotes")?.textContent?.trim() || "—";
+      const notes = (document.getElementById("invPreviewNotes")?.textContent || "—").replace(/[\u2066-\u2069]/g, "").trim() || "—";
 
       const fileBaseName = buildDocumentBaseName({
         prefix: invNo,
@@ -2133,7 +2448,7 @@
 
           <div style="margin-top:10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:8px 10px;text-align:${startAlign};">
             <div style="font-size:10.5px;font-weight:800;color:#334155;">${escapeHtml(docPack.invoiceNotesHeading)}</div>
-            <div style="font-size:11.5px;color:#0f172a;margin-top:3px;white-space:pre-line;">${escapeHtml(notes)}</div>
+            <div style="font-size:11.5px;color:#0f172a;margin-top:3px;white-space:pre-line;unicode-bidi:isolate;">${escapeHtml(isolateMixedBidi(notes))}</div>
           </div>
         </div>
       `;
@@ -2177,6 +2492,55 @@
       await loadAllData();
     }
 
+    function openEditPart(id) {
+      const part = state.parts.find(p => p.id === id);
+      const modal = document.getElementById("editPartModal");
+      if (!part || !modal) return;
+
+      document.getElementById("editPartId").value = part.id;
+      document.getElementById("editPartName").value = part.part_name || "";
+      document.getElementById("editPartOem").value = part.oem_code || "";
+      document.getElementById("editPartCategory").value = part.category || "";
+      document.getElementById("editPartCondition").value = part.condition || "New";
+      document.getElementById("editPartQty").value = Number(part.quantity || 0);
+      document.getElementById("editPartMin").value = Number(part.min_threshold || 2);
+      document.getElementById("editPartLocation").value = part.location || "";
+      document.getElementById("editPartCost").value = Number(part.unit_cost_usd || 0);
+      document.getElementById("editPartPrice").value = Number(part.unit_price_usd || 0);
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeEditPartModal() {
+      const modal = document.getElementById("editPartModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function saveEditedPart(e) {
+      e.preventDefault();
+      if (!db) return;
+      const id = document.getElementById("editPartId").value;
+      const payload = {
+        part_name: document.getElementById("editPartName").value.trim(),
+        oem_code: document.getElementById("editPartOem").value.trim() || null,
+        category: document.getElementById("editPartCategory").value.trim(),
+        condition: document.getElementById("editPartCondition").value,
+        quantity: Math.max(0, parseInt(document.getElementById("editPartQty").value || "0", 10)),
+        min_threshold: Math.max(0, parseInt(document.getElementById("editPartMin").value || "2", 10)),
+        location: document.getElementById("editPartLocation").value.trim() || null,
+        unit_cost_usd: Number(document.getElementById("editPartCost").value || 0),
+        unit_price_usd: Number(document.getElementById("editPartPrice").value || 0),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await db.from("garage_parts").update(payload).eq("id", id);
+      if (error) return alert(error.message);
+      closeEditPartModal();
+      await loadAllData();
+    }
+
     async function adjustQty(id, delta) {
       if (!db) return;
       const part = state.parts.find(p => p.id === id);
@@ -2210,8 +2574,9 @@
             <td class="py-2 pr-2 font-bold ${low ? "text-rose-400" : "text-emerald-400"}">${Number(p.quantity)}</td>
             <td class="py-2 pr-2 text-slate-200">${formatUsd(p.unit_price_usd)}</td>
             <td class="py-2 text-right space-x-1">
-              <button onclick="adjustQty('${p.id}', -1)" class="rounded bg-slate-800 px-2 py-1 text-white hover:bg-slate-700">-</button>
-              <button onclick="adjustQty('${p.id}', 1)" class="rounded bg-slate-800 px-2 py-1 text-white hover:bg-slate-700">+</button>
+              <button type="button" onclick="openEditPart('${p.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
+              <button type="button" onclick="adjustQty('${p.id}', -1)" class="rounded bg-slate-800 px-2 py-1 text-white hover:bg-slate-700">-</button>
+              <button type="button" onclick="adjustQty('${p.id}', 1)" class="rounded bg-slate-800 px-2 py-1 text-white hover:bg-slate-700">+</button>
             </td>
           </tr>
         `;
@@ -2261,6 +2626,8 @@
 
       document.getElementById("editTxId").value = tx.id;
       document.getElementById("editTxCustomerId").value = tx.customer_id || "";
+      document.getElementById("editTxInvoiceNo").value = tx.invoice_no || "";
+      document.getElementById("editTxDate").value = toDateInputValue(getTxDateSource(tx));
       document.getElementById("editTxTitle").textContent =
         `${translateTypeByLang(tx.entry_type, lang)} — ${tx.invoice_no || ""}`;
       document.getElementById("editTxFxRate").value = inferredRate > 0 ? inferredRate : state.fxRate;
@@ -2288,6 +2655,8 @@
       const txId = document.getElementById("editTxId").value;
       const selectEl = document.getElementById("editTxCustomerSelect");
       const customerId = selectEl ? (selectEl.value || null) : (document.getElementById("editTxCustomerId").value || null);
+      const invoiceNo = document.getElementById("editTxInvoiceNo").value.trim() || generateNextInvoiceNo();
+      const txDate = document.getElementById("editTxDate").value;
       const rateVal = Number(document.getElementById("editTxFxRate")?.value || 0);
       const amountUsd = Number(document.getElementById("editTxUsd").value || 0);
       const amountIqd = Math.round(Number(document.getElementById("editTxIqd").value || 0));
@@ -2302,17 +2671,23 @@
         if (topFxInput) topFxInput.value = String(rateVal);
       }
 
-      const { error } = await db
-        .from("transactions")
-        .update({
-          customer_id: customerId,
-          amount_usd: amountUsd,
-          amount_iqd: amountIqd,
-          status,
-          payment_method: paymentMethod,
-          notes
-        })
-        .eq("id", txId);
+      const baseUpdate = {
+        customer_id: customerId,
+        invoice_no: invoiceNo,
+        amount_usd: amountUsd,
+        amount_iqd: amountIqd,
+        status,
+        payment_method: paymentMethod,
+        notes
+      };
+
+      const withDateUpdate = txDate ? { ...baseUpdate, tx_date: txDate } : baseUpdate;
+      let { error } = await db.from("transactions").update(withDateUpdate).eq("id", txId);
+
+      if (error && /tx_date/i.test(error.message || "")) {
+        const resFallback = await db.from("transactions").update(baseUpdate).eq("id", txId);
+        error = resFallback.error;
+      }
 
       if (error) return alert(error.message);
 
@@ -2338,6 +2713,103 @@
     })();
   </script>
 
+  <!-- Edit Customer Modal -->
+  <div id="editCustomerModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-bold text-amber-300">Edit Customer</h3>
+        <button type="button" onclick="closeEditCustomerModal()" class="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700">✕</button>
+      </div>
+      <form onsubmit="saveEditedCustomer(event)" class="space-y-3">
+        <input type="hidden" id="editCustId" />
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Name</label>
+          <input id="editCustName" type="text" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Phone</label>
+          <input id="editCustPhone" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">City / Region</label>
+          <input id="editCustRegion" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Truck Notes</label>
+          <textarea id="editCustNotes" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditCustomerModal()" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Part Modal -->
+  <div id="editPartModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-bold text-amber-300">Edit Garage Part / Shipment</h3>
+        <button type="button" onclick="closeEditPartModal()" class="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700">✕</button>
+      </div>
+      <form onsubmit="saveEditedPart(event)" class="space-y-3">
+        <input type="hidden" id="editPartId" />
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Part Name</label>
+          <input id="editPartName" type="text" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">OEM / Part No.</label>
+            <input id="editPartOem" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Category</label>
+            <input id="editPartCategory" type="text" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Condition</label>
+            <select id="editPartCondition" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 text-sm text-white">
+              <option value="New">New</option>
+              <option value="Incoming Shipment">Incoming Shipment</option>
+              <option value="Used / OEM">Used / OEM</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Qty</label>
+            <input id="editPartQty" type="number" min="0" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Low Alert</label>
+            <input id="editPartMin" type="number" min="0" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Shelf / Bay / ETA</label>
+          <input id="editPartLocation" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Cost (USD)</label>
+            <input id="editPartCost" type="number" step="0.01" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Sell Price (USD)</label>
+            <input id="editPartPrice" type="number" step="0.01" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditPartModal()" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Transaction Modal -->
   <div id="editTxModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
     <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-xl">
       <div class="mb-3 flex items-center justify-between">
@@ -2348,6 +2820,17 @@
       <form id="editTxForm" onsubmit="saveEditedTransaction(event)" class="space-y-3">
         <input type="hidden" id="editTxId" />
         <input type="hidden" id="editTxCustomerId" />
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Invoice / Ref No.</label>
+            <input id="editTxInvoiceNo" type="text" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm font-mono text-amber-300" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Date</label>
+            <input id="editTxDate" type="date" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm text-white" />
+          </div>
+        </div>
 
         <div>
           <label class="mb-1 block text-xs text-slate-300">Customer / کڕیار / العميل</label>
