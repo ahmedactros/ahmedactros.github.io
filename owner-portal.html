@@ -290,23 +290,15 @@
             </div>
           </div>
 
-          <!-- Garage Part Auto-Deduct on Invoice -->
-          <div id="txPartDeductBox" class="rounded-lg border border-amber-500/30 bg-slate-900/90 p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <label id="t_txPartLabel" class="text-xs font-semibold text-amber-300">Garage Part (Auto-Deduct)</label>
-              <span id="txPartStockHint" class="text-[11px] text-slate-400"></span>
+          <!-- Multi-Part Garage Stock Auto-Deduct on Invoice -->
+          <div id="txPartDeductBox" class="rounded-lg border border-amber-500/30 bg-slate-900/90 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label id="t_txPartLabel" class="text-xs font-semibold text-amber-300">Garage Parts (Auto-Deduct Stock)</label>
+              <button id="addInvoicePartRowBtn" type="button" onclick="addInvoicePartRow()" class="rounded bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-300 hover:bg-amber-500/30">
+                + Add Part
+              </button>
             </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="col-span-2">
-                <select id="txPartId" onchange="onTxPartChange()" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white">
-                  <option value="">No garage part deducted</option>
-                </select>
-              </div>
-              <div>
-                <label id="t_txPartQtyLabel" class="sr-only">Qty</label>
-                <input id="txPartQty" type="number" min="1" value="1" oninput="onTxPartQtyChange()" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs font-bold text-emerald-300" title="Quantity to deduct from garage stock" />
-              </div>
-            </div>
+            <div id="txPartRows" class="space-y-2"></div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -476,7 +468,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: REPORTS (PROFIT & LOSS + MONTHLY / YEARLY PDF) -->
+    <!-- TAB 4: REPORTS (PROFIT & LOSS + MONTHLY / YEARLY / ALL TRANSACTIONS PDF) -->
     <section id="tab-reports" class="hidden space-y-6">
       <div class="rounded-xl border border-slate-800 bg-slatecard p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
@@ -500,6 +492,9 @@
               <option value="11">11 - Nov</option>
               <option value="12">12 - Dec</option>
             </select>
+            <button id="t_exportAllTxPdfBtn" type="button" onclick="downloadAllTransactionsPdf()" class="rounded-lg bg-sky-400 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-sky-300">
+              All Transactions PDF
+            </button>
             <button id="t_exportMonthlyPdfBtn" type="button" onclick="downloadMonthlyReportPdf()" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">
               Monthly PDF
             </button>
@@ -595,7 +590,8 @@
       activeProfileCustomerId: null,
       activePreviewTxId: null,
       reportViewMode: "monthly",
-      showAllMonths: false
+      showAllMonths: false,
+      invoicePartRows: [{ partId: "", qty: 1 }]
     };
 
     const I18N = {
@@ -647,8 +643,9 @@
         optDue: "قەرز / ماوە",
         optPartial: "بەشێک دراوە",
         optPaid: "دراوە",
-        txPartLabel: "پارچەی گەراج (کەمکردنەوەی خۆکار)",
-        txPartNone: "هیچ پارچەیەک کەم ناکرێتەوە",
+        txPartLabel: "پارچەکانی گەراج (کەمکردنەوەی خۆکار)",
+        addInvoicePartRowBtn: "+ زیادکردنی پارچە",
+        txPartNone: "پارچەیەک هەڵبژێرە",
         txPartQtyLabel: "ژمارە",
         txUsdLabel: "بڕ (USD)",
         txIqdLabel: "بڕ (IQD)",
@@ -702,6 +699,7 @@
         repThSold: "فرۆشراو",
         repThBought: "کڕدراو",
         repThPnl: "قازانج / زیان",
+        exportAllTxPdfBtn: "PDF هەموو تۆمارەکان",
         exportMonthlyPdfBtn: "PDF مانگانە",
         exportYearlyPdfBtn: "PDF ساڵانە",
         pnlMonthlyMode: "قازانج و زیانی مانگانە",
@@ -760,8 +758,9 @@
         optDue: "Due",
         optPartial: "Partial",
         optPaid: "Paid",
-        txPartLabel: "Garage Part (Auto-Deduct Stock)",
-        txPartNone: "No garage part deducted",
+        txPartLabel: "Garage Parts (Auto-Deduct Stock)",
+        addInvoicePartRowBtn: "+ Add Part",
+        txPartNone: "Select a part",
         txPartQtyLabel: "Qty",
         txUsdLabel: "Amount (USD)",
         txIqdLabel: "Amount (IQD)",
@@ -815,6 +814,7 @@
         repThSold: "Sold",
         repThBought: "Bought",
         repThPnl: "Profit / Loss",
+        exportAllTxPdfBtn: "All Transactions PDF",
         exportMonthlyPdfBtn: "Monthly PDF",
         exportYearlyPdfBtn: "Yearly PDF",
         pnlMonthlyMode: "Monthly P&L",
@@ -873,8 +873,9 @@
         optDue: "مستحق",
         optPartial: "جزئي",
         optPaid: "مدفوع",
-        txPartLabel: "قطعة الكراج (خصم تلقائي من المخزون)",
-        txPartNone: "بدون خصم قطعة من المخزون",
+        txPartLabel: "قطع الكراج (خصم تلقائي من المخزون)",
+        addInvoicePartRowBtn: "+ إضافة قطعة",
+        txPartNone: "اختر قطعة",
         txPartQtyLabel: "الكمية",
         txUsdLabel: "المبلغ (USD)",
         txIqdLabel: "المبلغ (IQD)",
@@ -928,6 +929,7 @@
         repThSold: "المباع",
         repThBought: "المشترى",
         repThPnl: "الربح / الخسارة",
+        exportAllTxPdfBtn: "PDF جميع القيود",
         exportMonthlyPdfBtn: "PDF شهري",
         exportYearlyPdfBtn: "PDF سنوي",
         pnlMonthlyMode: "الربح والخسارة الشهري",
@@ -986,8 +988,9 @@
         optDue: "Ödenecek",
         optPartial: "Kısmi",
         optPaid: "Ödendi",
-        txPartLabel: "Garaj Parçası (Stoktan Otomatik Düş)",
-        txPartNone: "Stoktan parça düşülmesin",
+        txPartLabel: "Garaj Parçaları (Stoktan Otomatik Düş)",
+        addInvoicePartRowBtn: "+ Parça Ekle",
+        txPartNone: "Parça seçin",
         txPartQtyLabel: "Adet",
         txUsdLabel: "Tutar (USD)",
         txIqdLabel: "Tutar (IQD)",
@@ -1041,6 +1044,7 @@
         repThSold: "Satılan",
         repThBought: "Alınan",
         repThPnl: "Kar / Zarar",
+        exportAllTxPdfBtn: "Tüm İşlemler PDF",
         exportMonthlyPdfBtn: "Aylık PDF",
         exportYearlyPdfBtn: "Yıllık PDF",
         pnlMonthlyMode: "Aylık Kar / Zarar",
@@ -1099,8 +1103,9 @@
         optDue: "Offen",
         optPartial: "Teilweise",
         optPaid: "Bezahlt",
-        txPartLabel: "Werkstatteil (Bestand automatisch abziehen)",
-        txPartNone: "Kein Teil vom Bestand abziehen",
+        txPartLabel: "Werkstatteile (Bestand automatisch abziehen)",
+        addInvoicePartRowBtn: "+ Teil hinzufügen",
+        txPartNone: "Teil wählen",
         txPartQtyLabel: "Menge",
         txUsdLabel: "Betrag (USD)",
         txIqdLabel: "Betrag (IQD)",
@@ -1154,6 +1159,7 @@
         repThSold: "Verkauft",
         repThBought: "Gekauft",
         repThPnl: "Gewinn / Verlust",
+        exportAllTxPdfBtn: "Alle Buchungen PDF",
         exportMonthlyPdfBtn: "Monats-PDF",
         exportYearlyPdfBtn: "Jahres-PDF",
         pnlMonthlyMode: "Monatliche G&V",
@@ -1177,6 +1183,10 @@
         statementPrefix: "Statement",
         invoiceBadge: "پسوولەی فەرمی",
         invoiceTitle: "پسوولە",
+        allTxBadge: "هەموو پسوولە و پارەدانەکان",
+        allTxTitle: "راپۆرتی هەموو تۆمارەکان (پسوولە و پارەدان)",
+        colCustomer: "کڕیار",
+        colStatus: "دۆخ",
         forCustomer: "بۆ کڕیار:",
         dateLabel: "بەروار:",
         colDate: "بەروار",
@@ -1213,6 +1223,10 @@
         statementPrefix: "Statement",
         invoiceBadge: "OFFICIAL INVOICE",
         invoiceTitle: "Invoice",
+        allTxBadge: "ALL INVOICES & PAYMENTS",
+        allTxTitle: "All Transactions Report (Invoices & Payments)",
+        colCustomer: "Customer",
+        colStatus: "Status",
         forCustomer: "Customer:",
         dateLabel: "Date:",
         colDate: "Date",
@@ -1249,6 +1263,10 @@
         statementPrefix: "Statement",
         invoiceBadge: "فاتورة رسمية",
         invoiceTitle: "فاتورة",
+        allTxBadge: "جميع الفواتير والدفعات",
+        allTxTitle: "تقرير جميع القيود (الفواتير والدفعات)",
+        colCustomer: "العميل",
+        colStatus: "الحالة",
         forCustomer: "إلى العميل:",
         dateLabel: "التاريخ:",
         colDate: "التاريخ",
@@ -1285,6 +1303,10 @@
         statementPrefix: "Statement",
         invoiceBadge: "RESMİ FATURA",
         invoiceTitle: "Fatura",
+        allTxBadge: "TÜM FATURALAR VE ÖDEMELER",
+        allTxTitle: "Tüm İşlemler Raporu (Faturalar ve Ödemeler)",
+        colCustomer: "Müşteri",
+        colStatus: "Durum",
         forCustomer: "Müşteri:",
         dateLabel: "Tarih:",
         colDate: "Tarih",
@@ -1321,6 +1343,10 @@
         statementPrefix: "Statement",
         invoiceBadge: "OFFIZIELLE RECHNUNG",
         invoiceTitle: "Rechnung",
+        allTxBadge: "ALLE RECHNUNGEN & ZAHLUNGEN",
+        allTxTitle: "Bericht aller Buchungen (Rechnungen & Zahlungen)",
+        colCustomer: "Kunde",
+        colStatus: "Status",
         forCustomer: "Kunde:",
         dateLabel: "Datum:",
         colDate: "Datum",
@@ -1376,6 +1402,56 @@
 
     function isolateMixedBidi(text) {
       return `\u2068${String(text ?? "")}\u2069`;
+    }
+
+    function stripStockMetaTag(notesStr) {
+      return String(notesStr || "")
+        .replace(/\s*\[STOCK_DEDUCT:[^\]]*\]\s*/g, " ")
+        .trim();
+    }
+
+    function buildStockMetaTag(partsToDeduct) {
+      if (!Array.isArray(partsToDeduct) || partsToDeduct.length === 0) return "";
+      const encoded = partsToDeduct
+        .map(item => `${String(item.part.id)}:${Math.max(1, parseInt(item.deductQty || "1", 10))}`)
+        .join(",");
+      return `[STOCK_DEDUCT:${encoded}]`;
+    }
+
+    function parseStockRestorationsFromTx(tx) {
+      if (!tx || tx.entry_type !== "invoice") return [];
+      const rawNotes = String(tx.notes || "");
+      const restorations = new Map();
+
+      const tagMatch = rawNotes.match(/\[STOCK_DEDUCT:([^\]]+)\]/);
+      if (tagMatch && tagMatch[1]) {
+        const pairs = tagMatch[1].split(",").map(s => s.trim()).filter(Boolean);
+        for (const pair of pairs) {
+          const [partId, qtyStr] = pair.split(":");
+          const qty = Math.max(0, parseInt(qtyStr || "0", 10));
+          if (partId && qty > 0 && state.parts.some(p => p.id === partId)) {
+            restorations.set(partId, (restorations.get(partId) || 0) + qty);
+          }
+        }
+        return Array.from(restorations.entries()).map(([partId, restoreQty]) => ({ partId, restoreQty }));
+      }
+
+      const cleanNotes = stripStockMetaTag(rawNotes);
+      if (!cleanNotes) return [];
+      for (const p of state.parts) {
+        if (!p.part_name) continue;
+        const escapedName = String(p.part_name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`${escapedName}\\s*[×x*]\\s*(\\d+)`, "gi");
+        let match;
+        while ((match = re.exec(cleanNotes)) !== null) {
+          const qty = Math.max(0, parseInt(match[1] || "0", 10));
+          if (qty > 0) {
+            restorations.set(p.id, (restorations.get(p.id) || 0) + qty);
+          }
+        }
+      }
+
+      return Array.from(restorations.entries()).map(([partId, restoreQty]) => ({ partId, restoreQty }));
     }
 
     function getTxDateSource(tx) {
@@ -1449,7 +1525,7 @@
       setText("t_optPartial", pack.optPartial);
       setText("t_optPaid", pack.optPaid);
       setText("t_txPartLabel", pack.txPartLabel);
-      setText("t_txPartQtyLabel", pack.txPartQtyLabel);
+      setText("addInvoicePartRowBtn", pack.addInvoicePartRowBtn);
       setText("t_txUsdLabel", pack.txUsdLabel);
       setText("t_txIqdLabel", pack.txIqdLabel);
       setText("t_optCashUsd", pack.optCashUsd);
@@ -1504,6 +1580,7 @@
       setText("t_repThSold", pack.repThSold);
       setText("t_repThBought", pack.repThBought);
       setText("t_repThPnl", pack.repThPnl);
+      setText("t_exportAllTxPdfBtn", pack.exportAllTxPdfBtn);
       setText("t_exportMonthlyPdfBtn", pack.exportMonthlyPdfBtn);
       setText("t_exportYearlyPdfBtn", pack.exportYearlyPdfBtn);
       setText("pnlModeMonthlyBtn", pack.pnlMonthlyMode);
@@ -1516,7 +1593,7 @@
       applyTranslations(lang);
       renderTransactions();
       populateCustomerSelect();
-      populateInvoicePartSelect();
+      renderInvoicePartRows();
       renderReports();
       if (state.activePreviewTxId) {
         selectInvoiceForPreview(state.activePreviewTxId);
@@ -1623,86 +1700,168 @@
         box.classList.toggle("hidden", typeVal !== "invoice");
       }
       if (typeVal !== "invoice") {
-        const partSel = document.getElementById("txPartId");
-        if (partSel) partSel.value = "";
-        setText("txPartStockHint", "");
+        state.invoicePartRows = [{ partId: "", qty: 1 }];
+        renderInvoicePartRows();
       }
     }
 
-    function populateInvoicePartSelect() {
-      const sel = document.getElementById("txPartId");
-      if (!sel) return;
-      const ui = getUiPack();
-      const prev = sel.value;
-
-      const options = [`<option value="">${escapeHtml(ui.txPartNone)}</option>`];
-      for (const p of state.parts) {
-        const qty = Number(p.quantity || 0);
-        const price = Number(p.unit_price_usd || 0);
-        const priceLabel = price > 0 ? ` • ${formatUsd(price)}` : "";
-        options.push(
-          `<option value="${escapeHtml(p.id)}">${escapeHtml(p.part_name)} (${escapeHtml(ui.thPartQty)}: ${qty}${escapeHtml(priceLabel)})</option>`
-        );
-      }
-
-      sel.innerHTML = options.join("");
-      if (prev && state.parts.some(p => p.id === prev)) {
-        sel.value = prev;
-      }
-      updateInvoicePartHintAndPrice(false);
+    function addInvoicePartRow() {
+      state.invoicePartRows.push({ partId: "", qty: 1 });
+      renderInvoicePartRows();
     }
 
-    function updateInvoicePartHintAndPrice(autoFillPriceIfZero = true) {
-      const partId = document.getElementById("txPartId")?.value || "";
-      const qtyInput = document.getElementById("txPartQty");
-      const hintEl = document.getElementById("txPartStockHint");
-
-      if (!partId) {
-        if (hintEl) hintEl.textContent = "";
-        return;
+    function removeInvoicePartRow(index) {
+      if (state.invoicePartRows.length <= 1) {
+        state.invoicePartRows = [{ partId: "", qty: 1 }];
+      } else {
+        state.invoicePartRows.splice(index, 1);
       }
+      renderInvoicePartRows();
+      recalcInvoiceTotalFromParts(true);
+    }
 
+    function onInvoicePartRowSelect(index, partId) {
+      if (!state.invoicePartRows[index]) return;
+      state.invoicePartRows[index].partId = partId;
       const part = state.parts.find(p => p.id === partId);
-      if (!part) return;
-
-      const availQty = Math.max(0, Number(part.quantity || 0));
-      let reqQty = Math.max(1, parseInt(qtyInput?.value || "1", 10));
-      if (availQty > 0 && reqQty > availQty) {
-        reqQty = availQty;
-        if (qtyInput) qtyInput.value = String(availQty);
+      const availQty = Math.max(0, Number(part?.quantity || 0));
+      let curQty = Math.max(1, parseInt(state.invoicePartRows[index].qty || "1", 10));
+      if (part && availQty > 0 && curQty > availQty) {
+        curQty = availQty;
+        state.invoicePartRows[index].qty = curQty;
       }
-      if (qtyInput) {
-        qtyInput.max = String(Math.max(1, availQty));
-      }
+      renderInvoicePartRows();
+      recalcInvoiceTotalFromParts(true);
+    }
 
-      const remainingAfter = availQty - reqQty;
-      if (hintEl) {
+    function onInvoicePartRowQty(index, rawQty) {
+      if (!state.invoicePartRows[index]) return;
+      const qty = Math.max(1, parseInt(rawQty || "1", 10));
+      state.invoicePartRows[index].qty = qty;
+      updateInvoiceRowHintsOnly();
+      recalcInvoiceTotalFromParts(true);
+    }
+
+    function getTotalRequestedQtyByPartId() {
+      const totals = new Map();
+      for (const row of state.invoicePartRows) {
+        if (!row.partId) continue;
+        const qty = Math.max(1, parseInt(row.qty || "1", 10));
+        totals.set(row.partId, (totals.get(row.partId) || 0) + qty);
+      }
+      return totals;
+    }
+
+    function updateInvoiceRowHintsOnly() {
+      const requestedMap = getTotalRequestedQtyByPartId();
+      state.invoicePartRows.forEach((row, idx) => {
+        const hintEl = document.getElementById(`txPartRowHint-${idx}`);
+        if (!hintEl) return;
+        if (!row.partId) {
+          hintEl.textContent = "";
+          return;
+        }
+        const part = state.parts.find(p => p.id === row.partId);
+        if (!part) return;
+        const availQty = Math.max(0, Number(part.quantity || 0));
+        const totalReqForPart = requestedMap.get(row.partId) || 1;
+        const remainingAfter = availQty - totalReqForPart;
         hintEl.textContent = `${availQty} -> ${remainingAfter}`;
         hintEl.className = remainingAfter < 0
-          ? "text-[11px] font-bold text-rose-400"
-          : "text-[11px] font-semibold text-emerald-300";
-      }
+          ? "text-[11px] font-bold text-rose-400 whitespace-nowrap"
+          : "text-[11px] font-semibold text-emerald-300 whitespace-nowrap";
+      });
+    }
 
-      const unitPrice = Number(part.unit_price_usd || 0);
+    function recalcInvoiceTotalFromParts(autoFillIfZero = true) {
+      if (!autoFillIfZero) return;
       const usdInput = document.getElementById("txUsd");
       const iqdInput = document.getElementById("txIqd");
-      if (autoFillPriceIfZero && unitPrice > 0 && usdInput && iqdInput) {
-        const curUsd = Number(usdInput.value || 0);
-        const curIqd = Number(iqdInput.value || 0);
-        if (curUsd === 0 && curIqd === 0) {
-          const totalUsd = unitPrice * reqQty;
-          usdInput.value = totalUsd.toFixed(2);
-          syncUsdToIqd();
+      if (!usdInput || !iqdInput) return;
+
+      const isAutoFilled = usdInput.dataset.autofilled === "1";
+      const curUsd = Number(usdInput.value || 0);
+      const curIqd = Number(iqdInput.value || 0);
+      if (!isAutoFilled && (curUsd > 0 || curIqd > 0)) return;
+
+      let totalUsd = 0;
+      let hasPricedPart = false;
+      for (const row of state.invoicePartRows) {
+        if (!row.partId) continue;
+        const part = state.parts.find(p => p.id === row.partId);
+        if (!part) continue;
+        const qty = Math.max(1, parseInt(row.qty || "1", 10));
+        const price = Number(part.unit_price_usd || 0);
+        if (price > 0) {
+          hasPricedPart = true;
+          totalUsd += price * qty;
         }
+      }
+
+      if (hasPricedPart) {
+        usdInput.value = totalUsd.toFixed(2);
+        usdInput.dataset.autofilled = "1";
+        syncUsdToIqd();
+      } else if (isAutoFilled) {
+        usdInput.value = "0.00";
+        iqdInput.value = "0";
+        usdInput.dataset.autofilled = "0";
       }
     }
 
-    function onTxPartChange() {
-      updateInvoicePartHintAndPrice(true);
-    }
+    function renderInvoicePartRows() {
+      const container = document.getElementById("txPartRows");
+      if (!container) return;
+      const ui = getUiPack();
+      const requestedMap = getTotalRequestedQtyByPartId();
 
-    function onTxPartQtyChange() {
-      updateInvoicePartHintAndPrice(true);
+      container.innerHTML = state.invoicePartRows.map((row, idx) => {
+        const options = [`<option value="">${escapeHtml(ui.txPartNone)}</option>`];
+        for (const p of state.parts) {
+          const qty = Number(p.quantity || 0);
+          const price = Number(p.unit_price_usd || 0);
+          const priceLabel = price > 0 ? ` • ${formatUsd(price)}` : "";
+          const selAttr = p.id === row.partId ? " selected" : "";
+          options.push(
+            `<option value="${escapeHtml(p.id)}"${selAttr}>${escapeHtml(p.part_name)} (${escapeHtml(ui.thPartQty)}: ${qty}${escapeHtml(priceLabel)})</option>`
+          );
+        }
+
+        let hintText = "";
+        let hintClass = "text-[11px] text-slate-400 whitespace-nowrap";
+        if (row.partId) {
+          const part = state.parts.find(p => p.id === row.partId);
+          if (part) {
+            const availQty = Math.max(0, Number(part.quantity || 0));
+            const totalReqForPart = requestedMap.get(row.partId) || 1;
+            const remainingAfter = availQty - totalReqForPart;
+            hintText = `${availQty} -> ${remainingAfter}`;
+            hintClass = remainingAfter < 0
+              ? "text-[11px] font-bold text-rose-400 whitespace-nowrap"
+              : "text-[11px] font-semibold text-emerald-300 whitespace-nowrap";
+          }
+        }
+
+        const removeBtnHtml = state.invoicePartRows.length > 1
+          ? `<button type="button" onclick="removeInvoicePartRow(${idx})" class="rounded bg-rose-500/20 px-2 py-1 text-xs font-bold text-rose-300 hover:bg-rose-500/30" title="Remove">✕</button>`
+          : "";
+
+        return `
+          <div class="rounded-lg border border-slate-800 bg-slate-950/90 p-2 space-y-1.5">
+            <div class="flex items-center gap-2">
+              <select onchange="onInvoicePartRowSelect(${idx}, this.value)" class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white">
+                ${options.join("")}
+              </select>
+              <input type="number" min="1" value="${Math.max(1, parseInt(row.qty || "1", 10))}" oninput="onInvoicePartRowQty(${idx}, this.value)" class="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-emerald-300" title="${escapeHtml(ui.txPartQtyLabel)}" />
+              ${removeBtnHtml}
+            </div>
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[10px] text-slate-400">${escapeHtml(ui.txPartQtyLabel)}: ${Math.max(1, parseInt(row.qty || "1", 10))}</span>
+              <span id="txPartRowHint-${idx}" class="${hintClass}">${escapeHtml(hintText)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function generateNextInvoiceNo() {
@@ -1789,7 +1948,7 @@
       renderKpis();
       renderCustomers();
       populateCustomerSelect();
-      populateInvoicePartSelect();
+      renderInvoicePartRows();
       renderTransactions();
       renderParts();
       renderReports();
@@ -1995,6 +2154,145 @@
           </tr>
         `;
       }).join("") || `<tr><td colspan="4" class="py-4 text-center text-slate-400">—</td></tr>`;
+    }
+
+    function buildAllTransactionsReportHtml() {
+      const lang = getActiveLang();
+      const docPack = getDocPack(lang);
+      const isRtl = docPack.dir === "rtl";
+      const startAlign = isRtl ? "right" : "left";
+      const endAlign = isRtl ? "left" : "right";
+
+      const sortedEntries = (Array.isArray(state.transactions) ? state.transactions : [])
+        .slice()
+        .sort((a, b) => new Date(getTxDateSource(a) || 0) - new Date(getTxDateSource(b) || 0));
+
+      let totalInvoiceUsd = 0;
+      let totalInvoiceIqd = 0;
+      let totalPaymentUsd = 0;
+      let totalPaymentIqd = 0;
+
+      const rowsHtml = sortedEntries.map(tx => {
+        const cust = state.customers.find(c => c.id === tx.customer_id);
+        const custLabel = cust?.full_name || docPack.walkInCustomer;
+        const isPayment = tx.entry_type === "payment";
+        const usdVal = Number(tx.amount_usd || 0);
+        const iqdVal = Math.round(Number(tx.amount_iqd || 0));
+
+        if (isPayment) {
+          totalPaymentUsd += usdVal;
+          totalPaymentIqd += iqdVal;
+        } else {
+          totalInvoiceUsd += usdVal;
+          totalInvoiceIqd += iqdVal;
+        }
+
+        const cleanNotes = stripStockMetaTag(tx.notes);
+        const noteParts = [];
+        if (cleanNotes) noteParts.push(cleanNotes);
+        if (tx.payment_method) noteParts.push(tx.payment_method);
+        const notesText = noteParts.join(" — ") || "—";
+
+        const dateText = formatDateDMY(getTxDateSource(tx));
+        const typeLabel = translateTypeByLang(tx.entry_type, lang);
+        const statusLabel = translateStatusByLang(tx.status, lang);
+
+        return `
+          <tr>
+            <td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:center;white-space:nowrap;">${escapeHtml(dateText)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:${startAlign};font-family:monospace;font-weight:700;white-space:nowrap;">${escapeHtml(tx.invoice_no || "—")}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:${startAlign};font-weight:700;">${escapeHtml(custLabel)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:center;white-space:nowrap;font-weight:700;color:${isPayment ? "#065f46" : "#92400e"};">${escapeHtml(typeLabel)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:${startAlign};unicode-bidi:isolate;white-space:pre-line;">${escapeHtml(isolateMixedBidi(notesText))}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:center;white-space:nowrap;">${escapeHtml(statusLabel)}</td>
+            <td style="border:1px solid #cbd5e1;padding:5px 7px;text-align:${endAlign};white-space:nowrap;font-weight:700;">
+              <div>${escapeHtml(formatUsd(usdVal))}</div>
+              <div style="font-size:10px;color:#475569;">${escapeHtml(formatIqd(iqdVal))}</div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `
+        <tr>
+          <td colspan="7" style="border:1px solid #cbd5e1;padding:10px;text-align:center;color:#64748b;">—</td>
+        </tr>
+      `;
+
+      const netDueUsd = Math.max(0, totalInvoiceUsd - totalPaymentUsd);
+      const netDueIqd = Math.max(0, totalInvoiceIqd - totalPaymentIqd);
+      const todayObj = new Date();
+      const fileBaseName = sanitizeFileNamePart(
+        `All_Transactions_${formatFileDateDMY(todayObj)}`,
+        "All_Transactions"
+      );
+
+      const html = `
+        <div dir="${escapeHtml(docPack.dir)}" lang="${escapeHtml(docPack.lang)}" style="background:#ffffff;color:#0f172a;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;">
+          ${buildInvoiceDesignHeader(docPack.allTxBadge, lang)}
+
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:8px;padding:8px 12px;">
+            <div style="font-size:13px;font-weight:800;color:#0f172a;">${escapeHtml(docPack.allTxTitle)}</div>
+            <div style="font-size:11px;font-weight:700;color:#475569;">${escapeHtml(docPack.dateLabel)} ${escapeHtml(formatDateDMY(todayObj))} • ${sortedEntries.length}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:11px;color:#0f172a;">
+            <thead>
+              <tr style="background:#e2e8f0;font-weight:800;">
+                <th style="border:1px solid #94a3b8;padding:6px 7px;text-align:center;width:11%;">${escapeHtml(docPack.colDate)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 7px;text-align:${startAlign};width:13%;">${escapeHtml(docPack.invoiceTitle)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 7px;text-align:${startAlign};width:16%;">${escapeHtml(docPack.colCustomer)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 7px;text-align:center;width:10%;">${escapeHtml(docPack.colType)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 7px;text-align:${startAlign};width:24%;">${escapeHtml(docPack.colDetails)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 7px;text-align:center;width:10%;">${escapeHtml(docPack.colStatus)}</th>
+                <th style="border:1px solid #94a3b8;padding:6px 7px;text-align:${endAlign};width:16%;">${escapeHtml(docPack.colAmountIqd)} / USD</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          <div style="margin-top:10px;display:flex;justify-content:flex-start;">
+            <table style="border-collapse:collapse;font-size:11.5px;font-weight:800;color:#0f172a;">
+              <thead>
+                <tr style="background:#e2e8f0;">
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:${startAlign};">${escapeHtml(docPack.summaryHeader)}</th>
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:${endAlign};">IQD</th>
+                  <th style="border:1px solid #94a3b8;padding:5px 10px;text-align:${endAlign};">USD</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:${startAlign};">${escapeHtml(docPack.totalBilled)}</td>
+                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatIqd(totalInvoiceIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#ffffff;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatUsd(totalInvoiceUsd))}</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:${startAlign};">${escapeHtml(docPack.totalPaid)}</td>
+                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatIqd(totalPaymentIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#ecfdf5;color:#065f46;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatUsd(totalPaymentUsd))}</td>
+                </tr>
+                <tr>
+                  <td style="border:1px solid #94a3b8;background:#f8fafc;padding:5px 10px;text-align:${startAlign};">${escapeHtml(docPack.totalRemaining)}</td>
+                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatIqd(netDueIqd))}</td>
+                  <td style="border:1px solid #94a3b8;background:#fef3c7;color:#78350f;padding:5px 10px;text-align:${endAlign};white-space:nowrap;">${escapeHtml(formatUsd(netDueUsd))}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      return {
+        lang,
+        docTitle: docPack.allTxTitle,
+        fileBaseName,
+        html
+      };
+    }
+
+    function downloadAllTransactionsPdf() {
+      const payload = buildAllTransactionsReportHtml();
+      printLocalizedHtml(payload.html, payload.docTitle, payload.fileBaseName, payload.lang);
     }
 
     function buildPnlReportHtml(scope = "monthly") {
@@ -2211,23 +2509,34 @@
       if (!db) return;
 
       const entryType = document.getElementById("txType").value;
-      const selectedPartId = entryType === "invoice" ? (document.getElementById("txPartId")?.value || "") : "";
-      const deductQty = Math.max(1, parseInt(document.getElementById("txPartQty")?.value || "1", 10));
-      let selectedPart = null;
+      const requestedMap = getTotalRequestedQtyByPartId();
+      const partsToDeduct = [];
 
-      if (selectedPartId) {
-        selectedPart = state.parts.find(p => p.id === selectedPartId);
-        if (!selectedPart) return alert("Selected part was not found.");
-        const currentQty = Number(selectedPart.quantity || 0);
-        if (deductQty > currentQty) {
-          return alert(`Only ${currentQty} unit(s) of "${selectedPart.part_name}" remaining in garage stock.`);
+      if (entryType === "invoice") {
+        for (const [partId, reqQty] of requestedMap.entries()) {
+          const part = state.parts.find(p => p.id === partId);
+          if (!part) return alert("Selected part was not found.");
+          const currentQty = Math.max(0, Number(part.quantity || 0));
+          if (reqQty > currentQty) {
+            return alert(`Only ${currentQty} unit(s) of "${part.part_name}" remaining in garage stock (requested ${reqQty}).`);
+          }
+          partsToDeduct.push({
+            part,
+            deductQty: reqQty,
+            nextQty: Math.max(0, currentQty - reqQty)
+          });
         }
       }
 
-      let notesVal = document.getElementById("txNotes").value.trim() || null;
-      if (selectedPart) {
-        const partSummary = `${selectedPart.part_name} × ${deductQty}`;
-        notesVal = notesVal ? `${notesVal} (${partSummary})` : partSummary;
+      let notesVal = document.getElementById("txNotes").value.trim();
+      if (partsToDeduct.length > 0) {
+        const partsSummary = partsToDeduct
+          .map(item => `${item.part.part_name} × ${item.deductQty}`)
+          .join(", ");
+        const readablePart = notesVal ? `${notesVal} (${partsSummary})` : partsSummary;
+        notesVal = `${readablePart} ${buildStockMetaTag(partsToDeduct)}`.trim();
+      } else if (!notesVal) {
+        notesVal = null;
       }
 
       const payload = {
@@ -2244,23 +2553,30 @@
       const { data, error } = await db.from("transactions").insert(payload).select().single();
       if (error) return alert(error.message);
 
-      if (selectedPart) {
-        const nextQty = Math.max(0, Number(selectedPart.quantity || 0) - deductQty);
+      const failedStockUpdates = [];
+      for (const item of partsToDeduct) {
         const { error: partErr } = await db
           .from("garage_parts")
-          .update({ quantity: nextQty, updated_at: new Date().toISOString() })
-          .eq("id", selectedPart.id);
+          .update({ quantity: item.nextQty, updated_at: new Date().toISOString() })
+          .eq("id", item.part.id);
         if (partErr) {
-          alert(`Invoice saved, but stock update failed: ${partErr.message}`);
+          failedStockUpdates.push(`${item.part.part_name}: ${partErr.message}`);
         }
       }
 
+      if (failedStockUpdates.length > 0) {
+        alert(`Invoice saved, but some stock updates failed:\n${failedStockUpdates.join("\n")}`);
+      }
+
       document.getElementById("txNotes").value = "";
-      document.getElementById("txUsd").value = "0.00";
-      document.getElementById("txIqd").value = "0";
-      if (document.getElementById("txPartId")) document.getElementById("txPartId").value = "";
-      if (document.getElementById("txPartQty")) document.getElementById("txPartQty").value = "1";
-      setText("txPartStockHint", "");
+      const usdEl = document.getElementById("txUsd");
+      const iqdEl = document.getElementById("txIqd");
+      if (usdEl) {
+        usdEl.value = "0.00";
+        usdEl.dataset.autofilled = "0";
+      }
+      if (iqdEl) iqdEl.value = "0";
+      state.invoicePartRows = [{ partId: "", qty: 1 }];
 
       await loadAllData();
       if (data) selectInvoiceForPreview(data.id);
@@ -2280,7 +2596,8 @@
       document.getElementById("invPreviewPhone").textContent = cust?.phone || "";
       document.getElementById("invPreviewUsd").textContent = formatUsd(tx.amount_usd);
       document.getElementById("invPreviewIqd").textContent = formatIqd(tx.amount_iqd);
-      const notesRaw = [tx.payment_method, tx.notes].filter(Boolean).join(" — ") || "—";
+      const cleanNotes = stripStockMetaTag(tx.notes);
+      const notesRaw = [tx.payment_method, cleanNotes].filter(Boolean).join(" — ") || "—";
       const notesEl = document.getElementById("invPreviewNotes");
       if (notesEl) {
         notesEl.style.unicodeBidi = "isolate";
@@ -2378,7 +2695,11 @@
       if (!db) return;
       const tx = state.transactions.find(t => t.id === txId);
       if (!tx) return;
-      if (!confirm(`Delete ${tx.invoice_no}?`)) return;
+      const restorations = parseStockRestorationsFromTx(tx);
+      const confirmMsg = restorations.length > 0
+        ? `Delete ${tx.invoice_no} and restore ${restorations.reduce((s, r) => s + r.restoreQty, 0)} garage part unit(s) back to stock?`
+        : `Delete ${tx.invoice_no}?`;
+      if (!confirm(confirmMsg)) return;
 
       const { error } = await db
         .from("transactions")
@@ -2386,6 +2707,29 @@
         .eq("id", txId);
 
       if (error) return alert(error.message);
+
+      const failedRestores = [];
+      for (const item of restorations) {
+        const part = state.parts.find(p => p.id === item.partId);
+        if (!part) continue;
+        const nextQty = Math.max(0, Number(part.quantity || 0)) + item.restoreQty;
+        const { error: partErr } = await db
+          .from("garage_parts")
+          .update({ quantity: nextQty, updated_at: new Date().toISOString() })
+          .eq("id", part.id);
+        if (partErr) {
+          failedRestores.push(`${part.part_name}: ${partErr.message}`);
+        }
+      }
+
+      if (failedRestores.length > 0) {
+        alert(`Invoice deleted, but some stock restorations failed:\n${failedRestores.join("\n")}`);
+      }
+
+      if (state.activePreviewTxId === txId) {
+        state.activePreviewTxId = null;
+      }
+
       await loadAllData();
       if (customerId) openCustomerProfile(customerId);
     }
@@ -2735,7 +3079,8 @@
 
       const rowsHtml = entries.map(tx => {
         const typeLabel = translateTypeByLang(tx.entry_type, lang);
-        const memoText = tx.notes || tx.payment_method || (tx.invoice_no ? `${docPack.invoiceTitle}: ${tx.invoice_no}` : "—");
+        const cleanNotes = stripStockMetaTag(tx.notes);
+        const memoText = cleanNotes || tx.payment_method || (tx.invoice_no ? `${docPack.invoiceTitle}: ${tx.invoice_no}` : "—");
         const amountIqdText = formatIqdNumber(tx.amount_iqd);
         const dateText = formatDateDMY(getTxDateSource(tx));
         return `
@@ -2847,7 +3192,7 @@
       const custPhone = document.getElementById("invPreviewPhone")?.textContent?.trim() || "";
       const usdTotal = document.getElementById("invPreviewUsd")?.textContent?.trim() || "$0.00";
       const iqdTotal = document.getElementById("invPreviewIqd")?.textContent?.trim() || "0 IQD";
-      const notes = (document.getElementById("invPreviewNotes")?.textContent || "—").replace(/[\u2066-\u2069]/g, "").trim() || "—";
+      const notes = stripStockMetaTag((document.getElementById("invPreviewNotes")?.textContent || "—").replace(/[\u2066-\u2069]/g, "").trim()) || "—";
 
       const fileBaseName = buildDocumentBaseName({
         prefix: invNo,
@@ -3098,7 +3443,8 @@
       document.getElementById("editTxIqd").value = iqdVal;
       document.getElementById("editTxStatus").value = tx.status || "Due";
       document.getElementById("editTxMethod").value = tx.payment_method || "";
-      document.getElementById("editTxNotes").value = tx.notes || "";
+      document.getElementById("editTxNotes").value = stripStockMetaTag(tx.notes);
+      document.getElementById("editTxForm").dataset.stockTag = (String(tx.notes || "").match(/\[STOCK_DEDUCT:[^\]]*\]/) || [""])[0];
 
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -3125,7 +3471,9 @@
       const amountIqd = Math.round(Number(document.getElementById("editTxIqd").value || 0));
       const status = document.getElementById("editTxStatus").value;
       const paymentMethod = document.getElementById("editTxMethod").value.trim();
-      const notes = document.getElementById("editTxNotes").value.trim();
+      const cleanNotes = stripStockMetaTag(document.getElementById("editTxNotes").value.trim());
+      const preservedTag = document.getElementById("editTxForm")?.dataset?.stockTag || "";
+      const notes = [cleanNotes, preservedTag].filter(Boolean).join(" ").trim() || null;
 
       if (rateVal > 0) {
         state.fxRate = rateVal;
@@ -3164,6 +3512,7 @@
       const savedLang = localStorage.getItem("actros_lang") || "ku";
       document.getElementById("langSelect").value = savedLang;
       applyTranslations(savedLang);
+      renderInvoicePartRows();
       onTxTypeChange();
       if (!db) {
         document.getElementById("configBanner").classList.remove("hidden");
