@@ -433,17 +433,11 @@
             </div>
           </div>
           <input id="partLocation" type="text" placeholder="Shelf / Bay / Shipment ETA" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label id="t_partCostLabel" class="mb-1 block text-xs text-slate-400">Cost (USD)</label>
-              <input id="partCost" type="number" step="0.01" value="0.00" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
-            </div>
-            <div>
-              <label id="t_partPriceLabel" class="mb-1 block text-xs text-slate-400">Sell Price (USD) — Optional</label>
-              <input id="partPrice" type="number" step="0.01" value="0.00" placeholder="Optional" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
-            </div>
+          <div>
+            <label id="t_partCostLabel" class="mb-1 block text-xs text-slate-400">Cost Price (USD)</label>
+            <input id="partCost" type="number" step="0.01" value="0.00" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white" />
           </div>
-          <p id="t_partPriceHint" class="text-[11px] text-slate-400">Sell price can stay 0.00 until you decide or quote a price later.</p>
+          <p id="t_partAutoExpenseHint" class="text-[11px] text-amber-300/90">Total cost (Qty × Cost) is automatically added to Expenses.</p>
           <button id="t_savePartBtn" type="submit" class="w-full rounded-lg bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400">Save Part</button>
         </form>
 
@@ -459,7 +453,7 @@
                   <th id="t_thPart" class="py-2 pr-2">Part</th>
                   <th id="t_thPartLoc" class="py-2 pr-2">Status / Location</th>
                   <th id="t_thPartQty" class="py-2 pr-2">Qty</th>
-                  <th id="t_thPartPrice" class="py-2 pr-2">Price (USD)</th>
+                  <th id="t_thPartCost" class="py-2 pr-2">Cost (USD)</th>
                   <th id="t_thPartAdj" class="py-2 text-right">Adjust</th>
                 </tr>
               </thead>
@@ -739,16 +733,15 @@
         partQtyLabel: "بڕ / ژمارە",
         partMinLabel: "ئاگادارکردنەوەی کەمی کۆگا",
         partLocationPh: "ڕەفە / بەش / کاتی گەیشتنی بار",
-        partCostLabel: "تێچوو (USD)",
-        partPriceLabel: "نرخی فرۆشتن (USD) — ئارەزوومەندانە",
-        partPriceHint: "نرخی فرۆشتن دەتوانێت بە 0.00 بمێنێتەوە تا کاتی فرۆشتن یان دیاریکردنی.",
+        partCostLabel: "نرخی تێچوو (USD)",
+        partAutoExpenseHint: "کۆی تێچوو (ژمارە × تێچوو) بە شێوەی خۆکار دەچێتە خەرجییەکان.",
         savePartBtn: "پاشەکەوتکردنی پارچە",
         inventoryList: "پارچە ماوەکانی گەراج و بارە هاتووەکان",
         partSearchPh: "گەڕان بۆ پارچە یان OEM...",
         thPart: "پارچە",
         thPartLoc: "دۆخ / شوێن",
         thPartQty: "ژمارە",
-        thPartPrice: "نرخ (USD)",
+        thPartCost: "تێچوو (USD)",
         thPartAdj: "گۆڕین",
         addExpense: "تۆمارکردنی خەرجی / کڕین",
         expDateLabel: "بەروار",
@@ -869,16 +862,15 @@
         partQtyLabel: "Quantity",
         partMinLabel: "Low Stock Alert",
         partLocationPh: "Shelf / Bay / Shipment ETA",
-        partCostLabel: "Cost (USD)",
-        partPriceLabel: "Sell Price (USD) — Optional",
-        partPriceHint: "Sell price can remain 0.00 until you decide or quote a price later.",
+        partCostLabel: "Cost Price (USD)",
+        partAutoExpenseHint: "Total cost (Qty × Cost) is automatically added to Expenses.",
         savePartBtn: "Save Part",
         inventoryList: "Remaining Garage Stock & Incoming Shipments",
         partSearchPh: "Search part or OEM...",
         thPart: "Part",
         thPartLoc: "Status / Location",
         thPartQty: "Qty",
-        thPartPrice: "Price (USD)",
+        thPartCost: "Cost (USD)",
         thPartAdj: "Adjust",
         addExpense: "Record Expense / Purchase",
         expDateLabel: "Date",
@@ -999,16 +991,15 @@
         partQtyLabel: "الكمية",
         partMinLabel: "تنبيه انخفاض المخزون",
         partLocationPh: "الرف / القسم / موعد وصول الشحنة",
-        partCostLabel: "التكلفة (USD)",
-        partPriceLabel: "سعر البيع (USD) — اختياري",
-        partPriceHint: "يمكن ترك سعر البيع 0.00 حتى تحديده أو تسعيره لاحقاً.",
+        partCostLabel: "سعر التكلفة (USD)",
+        partAutoExpenseHint: "يتم إضافة إجمالي التكلفة (الكمية × التكلفة) تلقائياً إلى المصروفات.",
         savePartBtn: "حفظ القطعة",
         inventoryList: "المخزون المتبقي في الكراج والشحنات القادمة",
         partSearchPh: "ابحث عن قطعة أو رقم OEM...",
         thPart: "القطعة",
         thPartLoc: "الحالة / الموقع",
         thPartQty: "الكمية",
-        thPartPrice: "السعر (USD)",
+        thPartCost: "التكلفة (USD)",
         thPartAdj: "تعديل",
         addExpense: "تسجيل مصروف / مشتريات",
         expDateLabel: "التاريخ",
@@ -1129,16 +1120,15 @@
         partQtyLabel: "Adet",
         partMinLabel: "Düşük Stok Uyarısı",
         partLocationPh: "Raf / Bölüm / Sevkiyat Tahmini",
-        partCostLabel: "Maliyet (USD)",
-        partPriceLabel: "Satış Fiyatı (USD) — Opsiyonel",
-        partPriceHint: "Satış fiyatını sonradan belirlemek isterseniz 0.00 bırakabilirsiniz.",
+        partCostLabel: "Maliyet Fiyatı (USD)",
+        partAutoExpenseHint: "Toplam maliyet (Adet × Maliyet) otomatik olarak Giderlere eklenir.",
         savePartBtn: "Parçayı Kaydet",
         inventoryList: "Kalan Garaj Stoku ve Gelen Sevkiyatlar",
         partSearchPh: "Parça veya OEM ara...",
         thPart: "Parça",
         thPartLoc: "Durum / Konum",
         thPartQty: "Adet",
-        thPartPrice: "Fiyat (USD)",
+        thPartCost: "Maliyet (USD)",
         thPartAdj: "Düzenle",
         addExpense: "Gider / Alım Kaydet",
         expDateLabel: "Tarih",
@@ -1259,16 +1249,15 @@
         partQtyLabel: "Menge",
         partMinLabel: "Mindestbestand-Warnung",
         partLocationPh: "Regal / Halle / Liefertermin",
-        partCostLabel: "Einkauf (USD)",
-        partPriceLabel: "Verkauf (USD) — Optional",
-        partPriceHint: "Verkaufspreis kann auf 0.00 bleiben, bis Sie ihn später festlegen.",
+        partCostLabel: "Einkaufspreis (USD)",
+        partAutoExpenseHint: "Gesamtkosten (Menge × Einkaufspreis) werden automatisch zu den Ausgaben hinzugefügt.",
         savePartBtn: "Teil speichern",
         inventoryList: "Verbleibender Lagerbestand & Lieferungen",
         partSearchPh: "Teil oder OEM suchen...",
         thPart: "Teil",
         thPartLoc: "Status / Lagerort",
         thPartQty: "Menge",
-        thPartPrice: "Preis (USD)",
+        thPartCost: "Einkauf (USD)",
         thPartAdj: "Anpassen",
         addExpense: "Ausgabe / Einkauf erfassen",
         expDateLabel: "Datum",
@@ -1592,14 +1581,30 @@
       return tx?.tx_date || tx?.created_at || null;
     }
 
+    function parseDateForSortOrFilter(dateVal) {
+      if (!dateVal) return new Date(0);
+      if (typeof dateVal === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateVal.trim())) {
+        const [y, m, d] = dateVal.trim().split("-").map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0);
+      }
+      const parsed = new Date(dateVal);
+      return Number.isNaN(parsed.getTime()) ? new Date(0) : parsed;
+    }
+
     function toDateInputValue(dateVal) {
-      if (!dateVal) return new Date().toISOString().slice(0, 10);
+      if (!dateVal) {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      }
       if (typeof dateVal === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateVal.trim())) {
         return dateVal.trim();
       }
       const d = new Date(dateVal);
-      if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
-      return d.toISOString().slice(0, 10);
+      if (Number.isNaN(d.getTime())) {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      }
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     function applyTranslations(lang) {
@@ -1695,15 +1700,14 @@
       setText("t_partMinLabel", pack.partMinLabel);
       setPlaceholder("partLocation", pack.partLocationPh);
       setText("t_partCostLabel", pack.partCostLabel);
-      setText("t_partPriceLabel", pack.partPriceLabel);
-      setText("t_partPriceHint", pack.partPriceHint);
+      setText("t_partAutoExpenseHint", pack.partAutoExpenseHint);
       setText("t_savePartBtn", pack.savePartBtn);
       setText("t_inventoryList", pack.inventoryList);
       setPlaceholder("partSearch", pack.partSearchPh);
       setText("t_thPart", pack.thPart);
       setText("t_thPartLoc", pack.thPartLoc);
       setText("t_thPartQty", pack.thPartQty);
-      setText("t_thPartPrice", pack.thPartPrice);
+      setText("t_thPartCost", pack.thPartCost);
       setText("t_thPartAdj", pack.thPartAdj);
 
       setText("t_addExpense", pack.addExpense);
@@ -1952,7 +1956,7 @@
         const part = state.parts.find(p => p.id === row.partId);
         if (!part) continue;
         const qty = Math.max(1, parseInt(row.qty || "1", 10));
-        const price = Number(part.unit_price_usd || 0);
+        const price = Number(part.unit_price_usd || part.unit_cost_usd || 0);
         if (price > 0) {
           hasPricedPart = true;
           totalUsd += price * qty;
@@ -1980,11 +1984,11 @@
         const options = [`<option value="">${escapeHtml(ui.txPartNone)}</option>`];
         for (const p of state.parts) {
           const qty = Number(p.quantity || 0);
-          const price = Number(p.unit_price_usd || 0);
-          const priceLabel = price > 0 ? ` • ${formatUsd(price)}` : "";
+          const cost = Number(p.unit_cost_usd || 0);
+          const costLabel = cost > 0 ? ` • ${formatUsd(cost)}` : "";
           const selAttr = p.id === row.partId ? " selected" : "";
           options.push(
-            `<option value="${escapeHtml(p.id)}"${selAttr}>${escapeHtml(p.part_name)} (${escapeHtml(ui.thPartQty)}: ${qty}${escapeHtml(priceLabel)})</option>`
+            `<option value="${escapeHtml(p.id)}"${selAttr}>${escapeHtml(p.part_name)} (${escapeHtml(ui.thPartQty)}: ${qty}${escapeHtml(costLabel)})</option>`
           );
         }
 
@@ -2157,14 +2161,12 @@
       const now = new Date();
       const years = new Set([String(now.getFullYear())]);
       for (const tx of state.transactions) {
-        const raw = getTxDateSource(tx);
-        const d = raw ? new Date(raw) : null;
-        if (d && !Number.isNaN(d.getTime())) years.add(String(d.getFullYear()));
+        const d = parseDateForSortOrFilter(getTxDateSource(tx));
+        if (d.getTime() > 0) years.add(String(d.getFullYear()));
       }
       for (const exp of state.expenses) {
-        const raw = getTxDateSource(exp);
-        const d = raw ? new Date(raw) : null;
-        if (d && !Number.isNaN(d.getTime())) years.add(String(d.getFullYear()));
+        const d = parseDateForSortOrFilter(getTxDateSource(exp));
+        if (d.getTime() > 0) years.add(String(d.getFullYear()));
       }
       const prev = sel.value;
       const sorted = Array.from(years).sort((a, b) => Number(b) - Number(a));
@@ -2210,8 +2212,8 @@
 
       for (const tx of state.transactions) {
         if (tx.entry_type !== "invoice") continue;
-        const d = new Date(getTxDateSource(tx) || 0);
-        if (Number.isNaN(d.getTime())) continue;
+        const d = parseDateForSortOrFilter(getTxDateSource(tx));
+        if (d.getTime() <= 0) continue;
         if (String(d.getFullYear()) !== yearStr) continue;
         const mIdx = d.getMonth();
         monthly[mIdx].soldUsd += Number(tx.amount_usd || 0);
@@ -2219,8 +2221,8 @@
       }
 
       for (const exp of state.expenses) {
-        const d = new Date(getTxDateSource(exp) || 0);
-        if (Number.isNaN(d.getTime())) continue;
+        const d = parseDateForSortOrFilter(getTxDateSource(exp));
+        if (d.getTime() <= 0) continue;
         if (String(d.getFullYear()) !== yearStr) continue;
         const mIdx = d.getMonth();
         monthly[mIdx].boughtUsd += Number(exp.amount_usd || 0);
@@ -2408,7 +2410,7 @@
 
       const sortedEntries = (Array.isArray(state.transactions) ? state.transactions : [])
         .slice()
-        .sort((a, b) => new Date(getTxDateSource(a) || 0) - new Date(getTxDateSource(b) || 0));
+        .sort((a, b) => parseDateForSortOrFilter(getTxDateSource(a)) - parseDateForSortOrFilter(getTxDateSource(b)));
 
       let totalInvoiceUsd = 0;
       let totalInvoiceIqd = 0;
@@ -2782,6 +2784,7 @@
         notesVal = null;
       }
 
+      const todayStr = toDateInputValue(new Date());
       const payload = {
         invoice_no: document.getElementById("txInvoiceNo").value.trim() || generateNextInvoiceNo(),
         customer_id: document.getElementById("txCustomerId").value || null,
@@ -2790,10 +2793,18 @@
         amount_usd: Number(document.getElementById("txUsd").value || 0),
         amount_iqd: Math.round(Number(document.getElementById("txIqd").value || 0)),
         payment_method: document.getElementById("txMethod").value.trim() || null,
-        notes: notesVal
+        notes: notesVal,
+        tx_date: todayStr
       };
 
-      const { data, error } = await db.from("transactions").insert(payload).select().single();
+      let { data, error } = await db.from("transactions").insert(payload).select().single();
+      if (error && /tx_date/i.test(error.message || "")) {
+        const fallbackPayload = { ...payload };
+        delete fallbackPayload.tx_date;
+        const res = await db.from("transactions").insert(fallbackPayload).select().single();
+        data = res.data;
+        error = res.error;
+      }
       if (error) return alert(error.message);
 
       const failedStockUpdates = [];
@@ -3291,7 +3302,7 @@
       const entries = state.transactions
         .filter(t => t.customer_id === customerId)
         .slice()
-        .sort((a, b) => new Date(getTxDateSource(a) || 0) - new Date(getTxDateSource(b) || 0));
+        .sort((a, b) => parseDateForSortOrFilter(getTxDateSource(a)) - parseDateForSortOrFilter(getTxDateSource(b)));
 
       const todayObj = new Date();
       const todayStr = formatDateDMY(todayObj);
@@ -3509,22 +3520,61 @@
     async function addPart(e) {
       e.preventDefault();
       if (!db) return;
+      const partName = document.getElementById("partName").value.trim();
+      const oemCode = document.getElementById("partOem").value.trim() || null;
+      const category = document.getElementById("partCategory").value.trim();
+      const condition = document.getElementById("partCondition").value;
+      const qty = Math.max(0, parseInt(document.getElementById("partQty").value || "0", 10));
+      const minThreshold = Math.max(0, parseInt(document.getElementById("partMin").value || "2", 10));
+      const location = document.getElementById("partLocation").value.trim() || null;
+      const unitCostUsd = Number(document.getElementById("partCost").value || 0);
+
       const payload = {
-        part_name: document.getElementById("partName").value.trim(),
-        oem_code: document.getElementById("partOem").value.trim() || null,
-        category: document.getElementById("partCategory").value.trim(),
-        condition: document.getElementById("partCondition").value,
-        quantity: Math.max(0, parseInt(document.getElementById("partQty").value || "0", 10)),
-        min_threshold: Math.max(0, parseInt(document.getElementById("partMin").value || "2", 10)),
-        location: document.getElementById("partLocation").value.trim() || null,
-        unit_cost_usd: Number(document.getElementById("partCost").value || 0),
-        unit_price_usd: Number(document.getElementById("partPrice").value || 0),
+        part_name: partName,
+        oem_code: oemCode,
+        category,
+        condition,
+        quantity: qty,
+        min_threshold: minThreshold,
+        location,
+        unit_cost_usd: unitCostUsd,
+        unit_price_usd: 0,
         updated_at: new Date().toISOString()
       };
       const { error } = await db.from("garage_parts").insert(payload);
       if (error) return alert(error.message);
+
+      const totalCostUsd = Number((qty * unitCostUsd).toFixed(2));
+      if (totalCostUsd > 0) {
+        const totalCostIqd = Math.round(totalCostUsd * state.fxRate);
+        const todayStr = toDateInputValue(new Date());
+        const expPayload = {
+          invoice_no: "EXP-" + Date.now().toString().slice(-6),
+          customer_id: null,
+          entry_type: "expense",
+          status: "Paid",
+          amount_usd: totalCostUsd,
+          amount_iqd: totalCostIqd,
+          payment_method: "Cash USD",
+          notes: `Garage Parts: ${partName} × ${qty} (@ ${formatUsd(unitCostUsd)})`,
+          tx_date: todayStr
+        };
+        let { error: expErr } = await db.from("transactions").insert(expPayload);
+        if (expErr && /tx_date/i.test(expErr.message || "")) {
+          const fallbackExp = { ...expPayload };
+          delete fallbackExp.tx_date;
+          const res = await db.from("transactions").insert(fallbackExp);
+          expErr = res.error;
+        }
+        if (expErr) {
+          alert(`Part saved, but auto-adding to expenses failed: ${expErr.message}`);
+        }
+      }
+
       e.target.reset();
-      document.getElementById("partPrice").value = "0.00";
+      document.getElementById("partQty").value = "1";
+      document.getElementById("partMin").value = "2";
+      document.getElementById("partCost").value = "0.00";
       await loadAllData();
     }
 
@@ -3542,7 +3592,6 @@
       document.getElementById("editPartMin").value = Number(part.min_threshold || 2);
       document.getElementById("editPartLocation").value = part.location || "";
       document.getElementById("editPartCost").value = Number(part.unit_cost_usd || 0);
-      document.getElementById("editPartPrice").value = Number(part.unit_price_usd || 0);
 
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -3583,7 +3632,6 @@
         min_threshold: Math.max(0, parseInt(document.getElementById("editPartMin").value || "2", 10)),
         location: document.getElementById("editPartLocation").value.trim() || null,
         unit_cost_usd: Number(document.getElementById("editPartCost").value || 0),
-        unit_price_usd: Number(document.getElementById("editPartPrice").value || 0),
         updated_at: new Date().toISOString()
       };
       const { error } = await db.from("garage_parts").update(payload).eq("id", id);
@@ -3612,7 +3660,7 @@
       const tbody = document.getElementById("partsTableBody");
       tbody.innerHTML = rows.map(p => {
         const low = Number(p.quantity) <= Number(p.min_threshold);
-        const sellVal = Number(p.unit_price_usd || 0);
+        const costVal = Number(p.unit_cost_usd || 0);
         return `
           <tr>
             <td class="py-2 pr-2">
@@ -3624,7 +3672,7 @@
               <div class="text-[11px] text-slate-400">${escapeHtml(p.location || "-")}</div>
             </td>
             <td class="py-2 pr-2 font-bold ${low ? "text-rose-400" : "text-emerald-400"}">${Number(p.quantity)}</td>
-            <td class="py-2 pr-2 text-slate-200">${sellVal > 0 ? formatUsd(sellVal) : `<span class="text-slate-400">${formatUsd(0)}</span>`}</td>
+            <td class="py-2 pr-2 font-semibold text-amber-300">${formatUsd(costVal)}</td>
             <td class="py-2 text-right space-x-1">
               <button type="button" onclick="openEditPart('${p.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
               <button type="button" onclick="adjustQty('${p.id}', -1)" class="rounded bg-slate-800 px-2 py-1 text-white hover:bg-slate-700">-</button>
@@ -3727,7 +3775,7 @@
         if (topFxInput) topFxInput.value = String(rateVal);
       }
 
-      const baseUpdate = {
+      const updatePayload = {
         customer_id: customerId,
         invoice_no: invoiceNo,
         amount_usd: amountUsd,
@@ -3736,16 +3784,17 @@
         payment_method: paymentMethod,
         notes
       };
-
-      const withDateUpdate = txDate ? { ...baseUpdate, tx_date: txDate } : baseUpdate;
-      let { error } = await db.from("transactions").update(withDateUpdate).eq("id", txId);
-
-      if (error && /tx_date/i.test(error.message || "")) {
-        const resFallback = await db.from("transactions").update(baseUpdate).eq("id", txId);
-        error = resFallback.error;
+      if (txDate) {
+        updatePayload.tx_date = txDate;
       }
 
-      if (error) return alert(error.message);
+      const { error } = await db.from("transactions").update(updatePayload).eq("id", txId);
+      if (error) {
+        if (/tx_date/i.test(error.message || "")) {
+          return alert("Date column (tx_date) is missing in Supabase transactions table. Run: alter table public.transactions add column if not exists tx_date date;");
+        }
+        return alert(error.message);
+      }
 
       closeEditTransactionModal();
       await loadAllData();
@@ -3849,15 +3898,9 @@
           <label class="mb-1 block text-xs text-slate-300">Shelf / Bay / ETA</label>
           <input id="editPartLocation" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="mb-1 block text-xs text-slate-300">Cost (USD)</label>
-            <input id="editPartCost" type="number" step="0.01" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
-          </div>
-          <div>
-            <label class="mb-1 block text-xs text-slate-300">Sell Price (USD) — Optional</label>
-            <input id="editPartPrice" type="number" step="0.01" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
-          </div>
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Cost Price (USD)</label>
+          <input id="editPartCost" type="number" step="0.01" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
         </div>
         <div class="flex items-center justify-between gap-2 pt-2">
           <button type="button" onclick="deletePart(document.getElementById('editPartId').value)" class="rounded-lg bg-rose-500/20 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/30">Delete Part</button>
