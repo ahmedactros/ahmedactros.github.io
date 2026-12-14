@@ -502,7 +502,7 @@
                   <th id="t_thExpDate" class="py-2 pr-2">Date</th>
                   <th id="t_thExpCat" class="py-2 pr-2">Category / Notes</th>
                   <th id="t_thExpAmt" class="py-2 pr-2">USD / IQD</th>
-                  <th id="t_thExpDel" class="py-2 text-right">Delete</th>
+                  <th id="t_thExpDel" class="py-2 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody id="expensesTableBody" class="divide-y divide-slate-800"></tbody>
@@ -775,7 +775,7 @@
         thExpDate: "بەروار",
         thExpCat: "جۆر / تێبینی",
         thExpAmt: "USD / IQD",
-        thExpDel: "سڕینەوە",
+        thExpDel: "کردارەکان",
         reportsTitle: "ڕاپۆرتی قازانج و زیانی گەراج",
         reportsSub: "پوختەی ڕوونی فرۆشراو (پسوولەکان) و کڕدراو / خەرجی بۆ زانینی قازانج یان زیان.",
         repSoldLabel: "فرۆشراو (پسوولەکان)",
@@ -904,7 +904,7 @@
         thExpDate: "Date",
         thExpCat: "Category / Notes",
         thExpAmt: "USD / IQD",
-        thExpDel: "Delete",
+        thExpDel: "Actions",
         reportsTitle: "Garage Profit & Loss Report",
         reportsSub: "Clear profit & loss summary from invoices (Sold) and expenses (Bought).",
         repSoldLabel: "Sold (Invoices)",
@@ -1033,7 +1033,7 @@
         thExpDate: "التاريخ",
         thExpCat: "الفئة / ملاحظات",
         thExpAmt: "USD / IQD",
-        thExpDel: "حذف",
+        thExpDel: "إجراءات",
         reportsTitle: "تقرير الربح والخسارة للكراج",
         reportsSub: "ملخص واضح للمباع (الفواتير) والمشترى / المصروفات لمعرفة الربح أو الخسارة.",
         repSoldLabel: "المباع (الفواتير)",
@@ -1162,7 +1162,7 @@
         thExpDate: "Tarih",
         thExpCat: "Kategori / Notlar",
         thExpAmt: "USD / IQD",
-        thExpDel: "Sil",
+        thExpDel: "İşlemler",
         reportsTitle: "Garaj Kar / Zarar Raporu",
         reportsSub: "Satılan (Faturalar) ve Alınan / Giderler ile net kar/zarar özeti.",
         repSoldLabel: "Satılan (Faturalar)",
@@ -1291,7 +1291,7 @@
         thExpDate: "Datum",
         thExpCat: "Kategorie / Notizen",
         thExpAmt: "USD / IQD",
-        thExpDel: "Löschen",
+        thExpDel: "Aktionen",
         reportsTitle: "Werkstatt Gewinn- & Verlustbericht",
         reportsSub: "Klare Übersicht aus Verkäufen (Rechnungen) und Ausgaben (Einkauf).",
         repSoldLabel: "Verkauft (Rechnungen)",
@@ -1893,6 +1893,16 @@
       document.getElementById("expUsd").value = (iqd / state.fxRate).toFixed(2);
     }
 
+    function recalcEditExpenseIqd() {
+      const usd = Number(document.getElementById("editExpenseUsd")?.value || 0);
+      document.getElementById("editExpenseIqd").value = Math.round(usd * state.fxRate);
+    }
+
+    function recalcEditExpenseUsd() {
+      const iqd = Number(document.getElementById("editExpenseIqd")?.value || 0);
+      document.getElementById("editExpenseUsd").value = (iqd / state.fxRate).toFixed(2);
+    }
+
     function updatePartAutoExpensePreview() {
       const previewEl = document.getElementById("partAutoExpensePreview");
       if (!previewEl) return;
@@ -2440,6 +2450,73 @@
       await loadAllData();
     }
 
+    function openEditExpense(expId) {
+      const exp = (state.expenses || []).find(item => String(item.id) === String(expId));
+      const modal = document.getElementById("editExpenseModal");
+      if (!exp || !modal) return;
+
+      document.getElementById("editExpenseId").value = exp.id;
+      document.getElementById("editExpenseTitle").textContent =
+        `Edit Expense — ${exp.invoice_no || ""}`;
+      document.getElementById("editExpenseDate").value = toDateInputValue(getTxDateSource(exp));
+      document.getElementById("editExpenseUsd").value = Number(exp.amount_usd || 0);
+      document.getElementById("editExpenseIqd").value = Math.round(Number(exp.amount_iqd || 0));
+      document.getElementById("editExpenseMethod").value = exp.payment_method || "";
+      document.getElementById("editExpenseNotes").value = exp.notes || "";
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeEditExpenseModal() {
+      const modal = document.getElementById("editExpenseModal");
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function saveEditedExpense(e) {
+      e.preventDefault();
+      if (!db) return;
+
+      const expId = document.getElementById("editExpenseId").value;
+      const expDate = document.getElementById("editExpenseDate").value;
+      const amountUsd = Number(document.getElementById("editExpenseUsd").value || 0);
+      const amountIqd = Math.round(Number(document.getElementById("editExpenseIqd").value || 0));
+      const paymentMethod = document.getElementById("editExpenseMethod").value.trim() || null;
+      const notes = document.getElementById("editExpenseNotes").value.trim() || null;
+
+      const updatePayload = {
+        amount_usd: amountUsd,
+        amount_iqd: amountIqd,
+        payment_method: paymentMethod,
+        notes
+      };
+      if (expDate) {
+        updatePayload.tx_date = expDate;
+      }
+
+      let { error } = await db
+        .from("transactions")
+        .update(updatePayload)
+        .eq("id", expId);
+
+      if (error && /tx_date/i.test(error.message || "")) {
+        const fallbackPayload = { ...updatePayload };
+        delete fallbackPayload.tx_date;
+        const res = await db
+          .from("transactions")
+          .update(fallbackPayload)
+          .eq("id", expId);
+        error = res.error;
+      }
+
+      if (error) return alert(error.message);
+
+      closeEditExpenseModal();
+      await loadAllData();
+    }
+
     async function deleteExpense(id) {
       if (!db || !confirm("Delete this expense entry?")) return;
       const { error } = await db.from("transactions").delete().eq("id", id);
@@ -2471,7 +2548,8 @@
             <div class="font-bold text-amber-300">${formatUsd(exp.amount_usd)}</div>
             <div class="text-[11px] text-slate-400">${formatIqd(exp.amount_iqd)}</div>
           </td>
-          <td class="py-2 text-right">
+          <td class="py-2 text-right whitespace-nowrap space-x-1">
+            <button type="button" onclick="openEditExpense('${exp.id}')" class="rounded bg-sky-500/20 px-2 py-1 text-sky-300 hover:bg-sky-500/30">Edit</button>
             <button type="button" onclick="deleteExpense('${exp.id}')" class="rounded bg-rose-500/20 px-2 py-1 text-rose-300 hover:bg-rose-500/30">Delete</button>
           </td>
         </tr>
@@ -3855,6 +3933,51 @@
             <button type="button" onclick="closeEditPartModal()" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">Cancel</button>
             <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">Save</button>
           </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Expense Modal -->
+  <div id="editExpenseModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-slate-100 shadow-xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 id="editExpenseTitle" class="text-base font-bold text-amber-300">Edit Expense</h3>
+        <button type="button" onclick="closeEditExpenseModal()" class="rounded bg-slate-800 px-2 py-1 text-xs text-slate-300 hover:bg-slate-700">✕</button>
+      </div>
+
+      <form id="editExpenseForm" onsubmit="saveEditedExpense(event)" class="space-y-3">
+        <input type="hidden" id="editExpenseId" />
+
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Date</label>
+          <input id="editExpenseDate" type="date" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Amount (USD)</label>
+            <input id="editExpenseUsd" type="number" step="0.01" oninput="recalcEditExpenseIqd()" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs text-slate-300">Amount (IQD)</label>
+            <input id="editExpenseIqd" type="number" step="1" oninput="recalcEditExpenseUsd()" required class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Payment Method</label>
+          <input id="editExpenseMethod" type="text" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs text-slate-300">Category / Details / Notes</label>
+          <textarea id="editExpenseNotes" rows="2" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditExpenseModal()" class="rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300">Save Changes</button>
         </div>
       </form>
     </div>
